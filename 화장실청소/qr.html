@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>화장실 청소 QR</title>
+<style>
+  :root { color-scheme: light dark; --bg: #f6f5f1; --card: #ffffff; --ink: #1f2328; --muted: #6b7280; --line: #e5e3dc; --accent: #2f7d5b; }
+  @media (prefers-color-scheme: dark) { :root { --bg: #16181b; --card: #1f2226; --ink: #e8e6e1; --muted: #9aa0a6; --line: #2e3237; --accent: #5fbf92; } }
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: system-ui, -apple-system, "Apple SD Gothic Neo", "Malgun Gothic", sans-serif; background: var(--bg); color: var(--ink); }
+  .wrap { max-width: 480px; margin: 0 auto; padding: 16px 16px 40px; text-align: center; }
+  .back { display: block; text-align: left; color: var(--muted); text-decoration: none; font-size: 15px; padding: 6px 0; }
+  h1 { font-size: 24px; margin: 8px 0 4px; }
+  p { color: var(--muted); margin: 0 0 16px; font-size: 15px; }
+  .card { background: #fff; border: 1px solid var(--line); border-radius: 18px; padding: 16px; }
+  #qr { width: 100%; max-width: 360px; height: auto; display: block; margin: 0 auto; image-rendering: pixelated; }
+  .url { color: #6b7280; font-size: 13px; margin-top: 8px; word-break: break-all; }
+  .btns { display: flex; gap: 8px; margin-top: 16px; }
+  .btns a, .btns button { flex: 1; font: inherit; font-size: 15px; padding: 12px; border-radius: 12px; border: 1px solid var(--line);
+         background: var(--card); color: var(--ink); text-decoration: none; cursor: pointer; }
+  .btns a.main { background: var(--accent); border-color: var(--accent); color: #fff; font-weight: 600; }
+  #err { color: #c2410c; display: none; }
+  @media print { .back, .btns, p { display: none; } body { background: #fff; } .card { border: 0; } }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <a class="back" href="./">← 화장실 청소</a>
+  <h1>🧽 화장실 청소 QR</h1>
+  <p>휴대폰 카메라로 비추면 바로 열려요.</p>
+  <div class="card">
+    <img id="qr" alt="화장실 청소 페이지로 가는 QR 코드">
+    <div class="url" id="url"></div>
+    <div id="err">QR을 만들지 못했어요. 인터넷 연결을 확인해 주세요.</div>
+  </div>
+  <div class="btns">
+    <a class="main" id="save" download="화장실청소-QR.png">이미지 저장</a>
+    <button type="button" onclick="print()">인쇄</button>
+  </div>
+</div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js"></script>
+<script>
+const URL_TO = 'https://start-52u.pages.dev/%ED%99%94%EC%9E%A5%EC%8B%A4%EC%B2%AD%EC%86%8C/';
+document.getElementById('url').textContent = 'start-52u.pages.dev/화장실청소/';
+try {
+  const qr = qrcode(0, 'M'); qr.addData(URL_TO); qr.make();
+  const n = qr.getModuleCount(), cell = 16, quiet = 4, size = (n + quiet * 2) * cell, label = 80;
+  const c = document.createElement('canvas'); c.width = size; c.height = size + label;
+  const g = c.getContext('2d');
+  g.fillStyle = '#fff'; g.fillRect(0, 0, c.width, c.height); g.fillStyle = '#000';
+  for (let r = 0; r < n; r++) for (let k = 0; k < n; k++) if (qr.isDark(r, k)) g.fillRect((k + quiet) * cell, (r + quiet) * cell, cell, cell);
+  g.fillStyle = '#1f2328'; g.font = 'bold 40px "Apple SD Gothic Neo", "Malgun Gothic", sans-serif'; g.textAlign = 'center';
+  g.fillText('화장실 청소', size / 2, size + 24);
+  const png = c.toDataURL('image/png');
+  document.getElementById('qr').src = png;
+  document.getElementById('save').href = png;
+} catch (e) {
+  document.getElementById('err').style.display = 'block';
+}
+</script>
+</body>
+</html>
