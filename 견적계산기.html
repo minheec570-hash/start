@@ -58,6 +58,20 @@ h1 small { display: block; font-size: 0.72rem; letter-spacing: 0.12em; color: va
 .client label { color: var(--muted); font-size: 0.85rem; white-space: nowrap; }
 .client input { border-bottom: 1px dashed var(--line); border-radius: 0; }
 .client #clientName { font-size: 1.05rem; font-weight: 600; }
+/* 받는 분 자동완성: 글자를 치면 고객 목록에서 맞는 이름이 아래에 뜬다 */
+.client .ac { position: relative; flex: 1; min-width: 0; }
+.suggest {
+  position: absolute; left: 0; right: 0; top: 100%; z-index: 5; margin-top: 2px; padding: 4px 0;
+  background: var(--paper); border: 1px solid var(--line); border-radius: 4px;
+  box-shadow: 0 6px 18px color-mix(in srgb, var(--ink) 14%, transparent);
+}
+.suggest button {
+  display: flex; justify-content: space-between; align-items: baseline; gap: 12px; width: 100%;
+  border: 0; border-radius: 0; background: transparent; color: var(--ink); padding: 7px 10px; text-align: left;
+}
+.suggest button span { font-weight: 600; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.suggest button small { color: var(--muted); min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.suggest button.on, .suggest button:hover { background: var(--accent-soft); }
 .client #quoteDate { width: auto; font-family: var(--font-num); }
 @media (max-width: 720px) { .client { grid-template-columns: 1fr; } }
 
@@ -171,6 +185,18 @@ button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 .row .btns { display: flex; gap: 4px; flex-wrap: wrap; justify-content: flex-end; }
 .row.current { background: var(--accent-soft); }
 .cat .row { grid-template-columns: minmax(0, 1fr) 9em auto; }
+.hist .cust-link { border: 0; background: none; padding: 0; color: var(--ink); font-weight: 500; cursor: pointer; text-decoration: underline dotted var(--muted); text-underline-offset: 3px; }
+.hist .cust-link:hover { color: var(--accent); text-decoration-color: var(--accent); }
+.cust-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; padding: 8px 12px; background: var(--accent-soft); border-radius: 4px; font-size: 0.875rem; }
+.cust-bar .n { font-family: var(--font-num); }
+.cust .row { grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr) 12em auto; }
+.cust .row input { padding: 5px 8px; }
+.cust .stat { color: var(--muted); font-size: 0.8rem; font-family: var(--font-num); text-align: right; }
+@media (max-width: 720px) {
+  .cust .row { grid-template-columns: 1fr auto; }
+  .cust .row input[type="email"] { grid-column: 1 / -1; grid-row: 2; }
+  .cust .stat { grid-column: 1 / -1; text-align: left; padding-left: 8px; }
+}
 .cat .row input { padding: 5px 8px; }
 .empty { color: var(--muted); font-size: 0.875rem; padding: 12px 0; margin: 0; }
 @media (max-width: 720px) {
@@ -222,7 +248,12 @@ button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
   </header>
 
   <div class="client">
-    <div class="f"><label for="clientName">받는 분</label><input id="clientName" type="text" placeholder="고객사 / 성명 귀하"></div>
+    <div class="f"><label for="clientName">받는 분</label>
+      <span class="ac">
+        <input id="clientName" type="text" placeholder="고객사 / 성명 귀하" autocomplete="off" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="custSuggest">
+        <span class="suggest no-print" id="custSuggest" role="listbox" aria-label="고객 목록" hidden></span>
+      </span>
+    </div>
     <div class="f no-print"><label for="clientEmail">이메일</label><input id="clientEmail" type="email" placeholder="보낼 이메일 주소"></div>
     <div class="f"><label for="quoteDate">견적일</label><input id="quoteDate" type="date"></div>
     <div class="f valid"><label for="validDays">유효기간</label>
@@ -297,6 +328,7 @@ button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 <details class="panel" id="histPanel" open>
   <summary>저장한 견적서 <span class="count" id="histCount"></span></summary>
   <div class="body">
+    <div class="cust-bar" id="custBar" hidden></div>
     <div class="filters" id="histFilter" role="group" aria-label="상태별 보기"></div>
     <div class="list hist" id="histList"></div>
     <div class="actions">
@@ -304,7 +336,18 @@ button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
       <button type="button" class="btn" id="importBtn">파일 불러오기</button>
       <input type="file" id="importFile" accept=".html,.htm,.json,.csv,.txt" hidden>
     </div>
-    <p class="desc">불러오기: 내려받은 견적서 파일(.html)은 바로 편집 화면에 열리고, 백업 파일(.json)은 저장 목록과 품목 목록에 합쳐지고, 단가표(.csv — 품목, 단가)는 품목 목록에 바로 저장됩니다.</p>
+    <p class="desc">불러오기: 내려받은 견적서 파일(.html)은 바로 편집 화면에 열리고, 백업 파일(.json)은 저장 목록·고객 목록·품목 목록에 합쳐지고, 단가표(.csv — 품목, 단가)는 품목 목록에 바로 저장됩니다.</p>
+  </div>
+</details>
+
+<details class="panel" id="custPanel">
+  <summary>고객 목록 <span class="count" id="custCount"></span></summary>
+  <div class="body">
+    <p class="desc">견적서를 저장하면 받는 분이 자동으로 들어옵니다. 견적서의 받는 분 칸에 글자를 치면 여기 있는 고객이 아래에 뜨고, 고르면 이메일까지 채워집니다. 고객을 지워도 저장한 견적서는 그대로 남습니다.</p>
+    <div class="list cust" id="custList"></div>
+    <div class="actions">
+      <button type="button" class="btn primary" id="custAdd">＋ 고객 추가</button>
+    </div>
   </div>
 </details>
 
@@ -356,25 +399,40 @@ button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
     { name: "반응형 퍼블리싱", price: 120000 },
     { name: "도메인·호스팅 1년", price: 180000 },
   ];
-  // 기본 품목: 이미 쓰던 브라우저의 목록에도 한 번만 넣는다 (사용자가 지우면 다시 넣지 않음)
-  const DEFAULT_ITEMS = [
-    { name: "책상 설치비", price: 50000 },
-    { name: "의자 설치비", price: 30000 },
-  ];
+  // 3차 버전: 업무 종류를 웹 제작으로 정해서 책상·의자 설치비는 기본 품목에서 뺀다.
+  // 예전에 자동으로 넣었던 단가 그대로일 때만 한 번 지우고, 단가를 고쳐 쓰던 품목은 남긴다.
+  const OLD_ITEMS = new Map([["책상 설치비", 50000], ["의자 설치비", 30000]]);
   try {
-    const added = JSON.parse(localStorage.getItem("quote-catalog-added") || "[]");
-    DEFAULT_ITEMS.forEach((d) => {
-      if (added.includes(d.name)) return;
-      if (!catalog.some((c) => c.name === d.name)) catalog.push({ ...d });
-      added.push(d.name);
-    });
-    localStorage.setItem("quote-catalog-added", JSON.stringify(added));
-    localStorage.setItem(CAT_KEY, JSON.stringify(catalog));
-  } catch (e) {
-    DEFAULT_ITEMS.forEach((d) => { if (!catalog.some((c) => c.name === d.name)) catalog.push({ ...d }); });
-  }
+    if (!localStorage.getItem("quote-catalog-v3")) {
+      const before = catalog.length;
+      catalog = catalog.filter((c) => OLD_ITEMS.get(c.name) !== c.price);
+      if (catalog.length !== before) localStorage.setItem(CAT_KEY, JSON.stringify(catalog));
+      localStorage.setItem("quote-catalog-v3", "1");
+    }
+  } catch (e) {}
   let history = readJSON(HIST_KEY, []);
   if (!Array.isArray(history)) history = [];
+
+  /* ---------- 고객 목록 ---------- */
+  // 같은 고객 = 고객사/성명이 같은 것 (앞뒤 공백 무시). 이메일이 바뀌면 새 이메일로 고친다.
+  const CUST_KEY = "quote-customers-v1";
+  const custKey = (s) => String(s ?? "").trim();
+  let customers = readJSON(CUST_KEY, null);
+  function upsertCustomer(name, email) {
+    name = custKey(name); email = String(email ?? "").trim();
+    if (!name) return false;
+    const hit = customers.find((c) => custKey(c.name) === name);
+    if (hit) { if (email && hit.email !== email) { hit.email = email; return true; } return false; }
+    customers.push({ name, email }); return true;
+  }
+  const saveCustomers = () => writeJSON(CUST_KEY, customers);
+  if (!Array.isArray(customers)) {
+    // 처음 한 번: 지금까지 저장한 견적서의 받는 분으로 채운다. 오래된 것부터 넣어서 최근 이메일이 남는다
+    customers = [];
+    [...history].reverse().forEach((h) => upsertCustomer(h.client, h.email));
+    saveCustomers();
+  }
+  customers = customers.filter((c) => c && custKey(c.name));
   let currentId = null;   // 저장 목록에서 불러와 고치는 중인 견적서
   let currentNo = "";
 
@@ -549,6 +607,7 @@ button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
     if (i >= 0) { q.id = currentId; q.no = history[i].no; q.status = statusOf(history[i]); q.statusAt = history[i].statusAt || ""; history[i] = q; }
     else { q.id = "q" + Date.now().toString(36) + Math.random().toString(36).slice(2, 6); q.no = nextNo(q.date); q.status = "wait"; q.statusAt = today(); history.unshift(q); }
     writeJSON(HIST_KEY, history);
+    if (upsertCustomer(q.client, q.email)) saveCustomers();
     if ($("autoFile").checked) downloadQuote(q);
     newQuote();   // 저장 후 초기화
     toast(`${q.no} 저장했습니다${$("autoFile").checked ? " · 파일도 받았습니다" : ""}`);
@@ -565,22 +624,34 @@ button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
     writeJSON(HIST_KEY, history); renderHistory();
   }
 
+  // 고객별 보기: 저장 목록에서 받는 분 이름을 누르면 그 고객 견적만 (상태별 보기와 함께 쓸 수 있음)
+  let custFilter = "";
+  const matchCust = (h) => !custFilter || custKey(h.client) === custFilter;
+  const sumOf = (list) => list.reduce((a, h) => a + (h.total || 0), 0);
+  const wonOf = (list) => sumOf(list.filter((h) => statusOf(h) === "won"));
+
   function renderHistory() {
+    renderCustomers();
     const box = $("histList");
-    const sum = (list) => fmt(list.reduce((a, h) => a + (h.total || 0), 0));
+    const sum = (list) => fmt(sumOf(list));
     $("histCount").textContent = history.length
-      ? `${history.length}건 · 합계 ${sum(history)}원 · 수주 ${sum(history.filter((h) => statusOf(h) === "won"))}원` : "";
+      ? `${history.length}건 · 합계 ${sum(history)}원 · 수주 ${fmt(wonOf(history))}원` : "";
+    const base = history.filter(matchCust);
+    const bar = $("custBar");
+    bar.hidden = !custFilter;
+    bar.innerHTML = custFilter
+      ? `<span><b>${esc(custFilter)}</b> 고객 · <span class="n">${base.length}</span>건 · 수주 <span class="n">${fmt(wonOf(base))}</span>원</span><button type="button" class="btn sm" id="custAll">전체 보기</button>` : "";
     $("histFilter").innerHTML = history.length ? FILTERS.map(([k, label]) => {
-      const n = history.filter((h) => matchFilter(h, k)).length;
+      const n = base.filter((h) => matchFilter(h, k)).length;
       return `<button type="button" data-f="${k}" class="${k === histFilter ? "on" : ""} ${k === "late" ? "late" : ""}" aria-pressed="${k === histFilter}">${label} ${n}</button>`;
     }).join("") : "";
     if (!history.length) { box.innerHTML = `<p class="empty">아직 저장한 견적서가 없습니다. 위의 “저장하고 새 견적서”를 누르면 여기에 쌓입니다.</p>`; return; }
-    const shown = history.filter((h) => matchFilter(h, histFilter));
+    const shown = base.filter((h) => matchFilter(h, histFilter));
     if (!shown.length) { box.innerHTML = `<p class="empty">이 상태의 견적서가 없습니다.</p>`; return; }
     box.innerHTML = shown.map((h) => { const st = statusOf(h); return `
       <div class="row${h.id === currentId ? " current" : ""}" data-id="${esc(h.id)}">
         <span class="no">${esc(h.no)}<br>${esc(h.date)}</span>
-        <span class="who">${esc(h.client || "(받는 분 없음)")}<small>${esc(h.rows.length)}개 품목${h.validUntil ? ` · ${esc(mmdd(h.validUntil))}까지` : ""}</small></span>
+        <span class="who">${custKey(h.client) ? `<button type="button" class="cust-link" data-act="cust" title="이 고객의 견적만 보기">${esc(h.client)}</button>` : "(받는 분 없음)"}<small>${esc(h.rows.length)}개 품목${h.validUntil ? ` · ${esc(mmdd(h.validUntil))}까지` : ""}</small></span>
         <span class="sum">${fmt(h.total)}원</span>
         <span class="st">
           <select data-act="status" aria-label="견적 상태" class="s-${st}">${Object.entries(STATUS).map(([k, v]) => `<option value="${k}"${k === st ? " selected" : ""}>${v}</option>`).join("")}</select>
@@ -599,6 +670,72 @@ button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
     const b = e.target.closest("button[data-f]"); if (!b) return;
     histFilter = b.dataset.f; renderHistory();
   });
+  $("custBar").addEventListener("click", (e) => {
+    if (!e.target.closest("#custAll")) return;
+    custFilter = ""; renderHistory();
+  });
+
+  function custStats(name) {
+    const list = history.filter((h) => custKey(h.client) === custKey(name));
+    return `견적 ${list.length}건 · 수주 ${fmt(wonOf(list))}원`;
+  }
+  function renderCustomers() {
+    const box = $("custList");
+    $("custCount").textContent = customers.length ? `${customers.length}곳` : "";
+    box.innerHTML = customers.length ? "" : `<p class="empty">아직 고객이 없습니다. 견적서를 저장하면 받는 분이 자동으로 들어오고, “＋ 고객 추가”로 미리 넣어 둘 수도 있습니다.</p>`;
+    customers.forEach((c) => {
+      const row = document.createElement("div"); row.className = "row";
+      row.innerHTML = `<input type="text" aria-label="고객사 / 성명" placeholder="고객사 / 성명"><input type="email" aria-label="이메일" placeholder="이메일"><span class="stat"></span><span class="btns"><button type="button" class="btn sm danger">삭제</button></span>`;
+      const [n, m] = row.querySelectorAll("input");
+      const stat = row.querySelector(".stat");
+      n.value = c.name || ""; m.value = c.email || ""; stat.textContent = custStats(c.name);
+      n.addEventListener("input", () => { c.name = n.value; saveCustomers(); stat.textContent = custStats(c.name); });
+      n.addEventListener("change", () => { c.name = custKey(n.value); n.value = c.name; saveCustomers(); });
+      m.addEventListener("input", () => { c.email = m.value.trim(); saveCustomers(); });
+      row.querySelector("button").addEventListener("click", () => {
+        customers = customers.filter((x) => x !== c); saveCustomers(); renderCustomers();
+        toast(`${custKey(c.name) || "빈 고객"}을(를) 고객 목록에서 뺐습니다. 저장한 견적서는 그대로입니다`);
+      });
+      box.appendChild(row);
+    });
+  }
+  $("custAdd").addEventListener("click", () => {
+    customers.push({ name: "", email: "" }); renderCustomers();
+    $("custList").querySelector(".row:last-child input").focus();
+  });
+
+  /* ---------- 받는 분 자동완성 ---------- */
+  let sugItems = [], sugIdx = -1;
+  function hideSuggest() { $("custSuggest").hidden = true; $("clientName").setAttribute("aria-expanded", "false"); sugIdx = -1; }
+  function showSuggest() {
+    const q = $("clientName").value.trim().toLowerCase();
+    sugItems = customers.filter((c) => custKey(c.name) && (!q || c.name.toLowerCase().includes(q))).slice(0, 6);
+    sugIdx = -1;
+    if (!sugItems.length) { hideSuggest(); return; }
+    $("custSuggest").innerHTML = sugItems.map((c, i) =>
+      `<button type="button" role="option" tabindex="-1" data-i="${i}"><span>${esc(c.name)}</span><small>${esc(c.email || "")}</small></button>`).join("");
+    $("custSuggest").hidden = false; $("clientName").setAttribute("aria-expanded", "true");
+  }
+  function markSuggest() { [...$("custSuggest").children].forEach((b, i) => { b.classList.toggle("on", i === sugIdx); b.setAttribute("aria-selected", i === sugIdx); }); }
+  function pickCustomer(c) {
+    $("clientName").value = c.name;
+    if (c.email) $("clientEmail").value = c.email;
+    hideSuggest(); saveDraft();
+  }
+  $("clientName").addEventListener("input", showSuggest);
+  $("clientName").addEventListener("focus", showSuggest);
+  $("clientName").addEventListener("blur", () => setTimeout(hideSuggest, 120));
+  $("clientName").addEventListener("keydown", (e) => {
+    if ($("custSuggest").hidden) { if (e.key === "ArrowDown") { e.preventDefault(); showSuggest(); } return; }
+    if (e.key === "ArrowDown") { e.preventDefault(); sugIdx = (sugIdx + 1) % sugItems.length; markSuggest(); }
+    else if (e.key === "ArrowUp") { e.preventDefault(); sugIdx = (sugIdx - 1 + sugItems.length) % sugItems.length; markSuggest(); }
+    else if (e.key === "Enter" && sugIdx >= 0) { e.preventDefault(); pickCustomer(sugItems[sugIdx]); }
+    else if (e.key === "Escape") hideSuggest();
+  });
+  $("custSuggest").addEventListener("mousedown", (e) => {
+    const b = e.target.closest("button[data-i]"); if (!b) return;
+    e.preventDefault(); pickCustomer(sugItems[+b.dataset.i]);
+  });
   $("histList").addEventListener("change", (e) => {
     if (e.target.dataset.act !== "status") return;
     const id = e.target.closest(".row").dataset.id;
@@ -609,6 +746,7 @@ button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
     const b = e.target.closest("button[data-act]"); if (!b) return;
     const id = b.closest(".row").dataset.id;
     const q = history.find((h) => h.id === id); if (!q) return;
+    if (b.dataset.act === "cust") { custFilter = custKey(q.client); renderHistory(); return; }
     if (b.dataset.act === "load") { fillQuote(q); window.scrollTo({ top: 0, behavior: "smooth" }); toast(`${q.no} 불러왔습니다. 고친 뒤 저장하면 이 견적서가 바뀝니다`); }
     if (b.dataset.act === "file") downloadQuote(q);
     if (b.dataset.act === "mail") sendMail(q);
@@ -773,6 +911,7 @@ ${q.note ? `<p class="note"><b>비고</b><br>${esc(q.note).replace(/\n/g, "<br>"
           if (!q.id) q.id = "q" + Date.now().toString(36);
           if (!q.no) q.no = nextNo(q.date);
           history.unshift(q); writeJSON(HIST_KEY, history);
+          if (upsertCustomer(q.client, q.email)) saveCustomers();
         }
         fillQuote(q);
         window.scrollTo({ top: 0, behavior: "smooth" });
@@ -784,9 +923,13 @@ ${q.note ? `<p class="note"><b>비고</b><br>${esc(q.note).replace(/\n/g, "<br>"
         const ids = new Set(history.map((h) => h.id));
         const incoming = (Array.isArray(data.history) ? data.history : []).filter((h) => h && h.id && Array.isArray(h.rows) && !ids.has(h.id));
         history = [...incoming, ...history].sort((a, b) => String(b.savedAt).localeCompare(String(a.savedAt)));
-        writeJSON(HIST_KEY, history); renderHistory();
+        writeJSON(HIST_KEY, history);
+        const custBefore = customers.length;   // 고객은 이름 기준으로 합친다
+        (Array.isArray(data.customers) ? data.customers : []).forEach((c) => c && upsertCustomer(c.name, c.email));
+        incoming.forEach((h) => upsertCustomer(h.client, h.email));
+        saveCustomers(); renderHistory();
         const c = Array.isArray(data.catalog) ? mergeCatalog(data.catalog) : { added: 0 };
-        toast(`불러와 저장했습니다: 견적서 ${incoming.length}건, 품목 ${c.added}개`);
+        toast(`불러와 저장했습니다: 견적서 ${incoming.length}건, 고객 ${customers.length - custBefore}곳, 품목 ${c.added}개`);
       } else {
         const items = parseCSV(text);
         if (!items.length) { toast("파일에서 ‘품목, 단가’ 줄을 찾지 못했습니다"); return; }
@@ -797,7 +940,7 @@ ${q.note ? `<p class="note"><b>비고</b><br>${esc(q.note).replace(/\n/g, "<br>"
     } catch (err) { toast("파일을 읽지 못했습니다. 형식을 확인하세요"); }
   });
   $("backup").addEventListener("click", () => {
-    download(`견적서_백업_${today()}.json`, JSON.stringify({ type: "quote-backup", savedAt: new Date().toISOString(), history, catalog }, null, 2), "application/json");
+    download(`견적서_백업_${today()}.json`, JSON.stringify({ type: "quote-backup", savedAt: new Date().toISOString(), history, customers, catalog }, null, 2), "application/json");
   });
 
   /* ---------- 기타 ---------- */
