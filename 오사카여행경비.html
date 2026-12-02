@@ -54,13 +54,6 @@ h1 small { display: block; font-size: 0.72rem; letter-spacing: 0.12em; color: va
 .client input { width: auto; min-width: 0; flex: 0 1 14em; font-size: 1.2rem; font-weight: 600; border-bottom: 1px solid var(--ink); border-radius: 0; padding: 4px 6px; }
 .client span { font-weight: 500; }
 .client .date { margin-left: auto; display: flex; align-items: baseline; gap: 8px; }
-.supplier { border: 1px solid var(--line); border-radius: 4px; margin: 0; padding: 12px 14px 14px; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px 16px; }
-.supplier legend { padding: 0 6px; font-size: 0.75rem; font-weight: 600; letter-spacing: 0.12em; color: var(--muted); }
-.supplier .f { display: grid; grid-template-columns: 6.5em minmax(0, 1fr); align-items: center; gap: 6px; min-width: 0; }
-.supplier .f.wide { grid-column: 1 / -1; }
-.supplier label { font-size: 0.8rem; color: var(--muted); }
-.supplier input { padding: 5px 8px; border-bottom: 1px dashed var(--line); border-radius: 0; }
-@media (max-width: 640px) { .supplier { grid-template-columns: 1fr; } .supplier .f.wide { grid-column: auto; } }
 .client .date input { flex: none; width: auto; font-size: 0.95rem; font-weight: 500; font-family: var(--font-num); border-bottom-color: var(--line); }
 
 table { width: 100%; border-collapse: collapse; }
@@ -145,16 +138,6 @@ button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
     <span class="date"><label for="quoteDate">견적일</label><input id="quoteDate" type="date"></span>
   </p>
 
-  <fieldset class="supplier" id="supplier">
-    <legend>공급자</legend>
-    <div class="f"><label for="sup-bizno">사업자등록번호</label><input id="sup-bizno" data-key="bizno" data-label="사업자등록번호" type="text" inputmode="numeric" placeholder="000-00-00000"></div>
-    <div class="f"><label for="sup-name">상호</label><input id="sup-name" data-key="name" data-label="상호" type="text" placeholder="회사명"></div>
-    <div class="f"><label for="sup-ceo">대표자</label><input id="sup-ceo" data-key="ceo" data-label="대표자" type="text" placeholder="대표자 성명"></div>
-    <div class="f"><label for="sup-tel">연락처</label><input id="sup-tel" data-key="tel" data-label="연락처" type="text" inputmode="tel" placeholder="전화번호"></div>
-    <div class="f"><label for="sup-type">업태 / 종목</label><input id="sup-type" data-key="type" data-label="업태/종목" type="text" placeholder="예: 서비스 / 소프트웨어 개발"></div>
-    <div class="f"><label for="sup-email">이메일</label><input id="sup-email" data-key="email" data-label="이메일" type="email" placeholder="담당자 이메일"></div>
-    <div class="f wide"><label for="sup-addr">주소</label><input id="sup-addr" data-key="addr" data-label="주소" type="text" placeholder="사업장 주소"></div>
-  </fieldset>
 
   <section aria-label="품목">
     <table>
@@ -299,12 +282,8 @@ button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
       return { name: name.value, qty: qty.value, price: price.value };
     });
   }
-  const supInputs = [...document.querySelectorAll("#supplier input")];
-  function supplierData() {
-    const o = {}; supInputs.forEach((i) => { o[i.dataset.key] = i.value; }); return o;
-  }
   function save() {
-    try { localStorage.setItem(KEY, JSON.stringify({ rows: rowsData(), rate: $("vatRate").value, client: $("client").value, date: dateEdited ? $("quoteDate").value : "", supplier: supplierData() })); } catch (e) {}
+    try { localStorage.setItem(KEY, JSON.stringify({ rows: rowsData(), rate: $("vatRate").value, client: $("client").value, date: dateEdited ? $("quoteDate").value : "" })); } catch (e) {}
   }
   function load() {
     try { const s = JSON.parse(localStorage.getItem(KEY)); if (s && Array.isArray(s.rows) && s.rows.length) return s; } catch (e) {}
@@ -321,7 +300,6 @@ button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
   $("addRow").addEventListener("click", () => { addRow(undefined, true); update(); });
   $("vatRate").addEventListener("input", (e) => { formatLive(e.target, true); update(); });
   $("client").addEventListener("input", save);
-  supInputs.forEach((i) => i.addEventListener("input", save));
   $("quoteDate").addEventListener("change", () => { dateEdited = true; save(); });
   $("reset").addEventListener("click", () => {
     tbody.innerHTML = ""; addRow(); update(); toast("모두 지웠습니다");
@@ -333,8 +311,6 @@ button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
     const client = $("client").value.trim();
     const date = $("quoteDate").value;
     const head = [client ? `거래처: ${client} 귀하` : "", date ? `견적일: ${date}` : ""].filter(Boolean);
-    const sup = supInputs.filter((i) => i.value.trim()).map((i) => `  ${i.dataset.label}: ${i.value.trim()}`);
-    if (sup.length) head.push("", "[공급자]", ...sup);
     const text = [...(head.length ? [...head, ""] : []), ...lines, "",
       `공급가액: ${fmt(totals.supply)}원`,
       `부가세(${totals.rate}%): ${fmt(totals.vat)}원`,
@@ -361,7 +337,6 @@ button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
     saved.rows.forEach((r) => addRow(r));
     if (saved.rate !== undefined) $("vatRate").value = saved.rate;
     if (saved.client) $("client").value = saved.client;
-    if (saved.supplier) supInputs.forEach((i) => { if (saved.supplier[i.dataset.key]) i.value = saved.supplier[i.dataset.key]; });
     $("hint").textContent = "이 브라우저에 저장된 내용을 불러왔습니다. 부가세는 원 미만을 버립니다.";
   } else {
     EXAMPLE.forEach((r) => addRow(r));
