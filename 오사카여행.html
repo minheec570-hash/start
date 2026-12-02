@@ -1,0 +1,258 @@
+<title>오사카 가족여행</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jua&family=Gothic+A1:wght@400;500;700&family=IBM+Plex+Mono:wght@500&display=swap">
+<style>
+/* Layout: 위에 여행 개요와 총예산, 가운데 날짜별 세로 타임라인, 아래 예산표와 참고사항 */
+:root {
+  --bg: #f4f6f8;
+  --paper: #ffffff;
+  --ink: #18222e;
+  --muted: #5d6b7a;
+  --line: #dbe2e9;
+  --accent: #0f6e78;
+  --accent-soft: #e2f1f2;
+  --torii: #d24a2c;
+  --font-display: "Jua", "Gothic A1", "Malgun Gothic", sans-serif;
+  --font-body: "Gothic A1", "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
+  --font-num: "IBM Plex Mono", ui-monospace, Consolas, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #10161d; --paper: #18212b; --ink: #e5ebf1; --muted: #98a6b5; --line: #2a3644;
+    --accent: #5cc3cc; --accent-soft: #19323a; --torii: #f07a5c;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #10161d; --paper: #18212b; --ink: #e5ebf1; --muted: #98a6b5; --line: #2a3644;
+  --accent: #5cc3cc; --accent-soft: #19323a; --torii: #f07a5c;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+body {
+  background: var(--bg); color: var(--ink);
+  font-family: var(--font-body); font-size: 15px; line-height: 1.65;
+  padding-block: 32px 56px;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+}
+.wrap { max-width: 880px; margin: 0 auto; display: grid; gap: 40px; }
+h1, h2, h3 { font-family: var(--font-display); font-weight: 400; margin: 0; text-wrap: balance; line-height: 1.25; }
+h2 { font-size: 1.5rem; margin-bottom: 16px; }
+.eyebrow { font-size: 0.75rem; letter-spacing: 0.14em; color: var(--accent); font-weight: 700; }
+.num { font-family: var(--font-num); font-variant-numeric: tabular-nums; }
+
+/* 개요 */
+.intro { display: grid; gap: 20px; }
+.intro h1 { font-size: clamp(2rem, 6vw, 3rem); }
+.intro p { margin: 0; color: var(--muted); max-width: 60ch; }
+.facts { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0; background: var(--paper); border: 1px solid var(--line); border-radius: 8px; }
+.facts div { padding: 14px 16px; border-left: 1px solid var(--line); min-width: 0; }
+.facts div:first-child { border-left: 0; }
+.facts dt { font-size: 0.75rem; color: var(--muted); letter-spacing: 0.06em; }
+.facts dd { margin: 2px 0 0; font-size: 1.15rem; font-weight: 700; }
+.facts .total dd { color: var(--accent); }
+
+/* 일정 타임라인 */
+.days { list-style: none; margin: 0; padding: 0; display: grid; gap: 0; }
+.day { display: grid; grid-template-columns: 64px minmax(0, 1fr); gap: 16px; position: relative; padding-bottom: 28px; }
+.day::before { content: ""; position: absolute; left: 31px; top: 56px; bottom: 0; width: 2px; background: var(--line); }
+.day:last-child::before { display: none; }
+.badge {
+  width: 64px; height: 56px; border-radius: 8px; background: var(--accent-soft); color: var(--accent);
+  display: grid; place-content: center; text-align: center; line-height: 1.1;
+}
+.badge b { font-family: var(--font-display); font-weight: 400; font-size: 1.6rem; }
+.badge small { font-size: 0.68rem; letter-spacing: 0.08em; }
+.day.big .badge { background: var(--torii); color: var(--paper); }
+.card { background: var(--paper); border: 1px solid var(--line); border-radius: 8px; padding: 16px 18px; min-width: 0; }
+.card h3 { font-size: 1.25rem; }
+.card .area { font-size: 0.8rem; color: var(--muted); margin: 2px 0 10px; }
+.slots { margin: 0; display: grid; gap: 6px; }
+.slots div { display: grid; grid-template-columns: 4.5em minmax(0, 1fr); gap: 10px; }
+.slots dt { font-size: 0.8rem; font-weight: 700; color: var(--muted); padding-top: 1px; }
+.slots dd { margin: 0; }
+.tip { margin: 12px 0 0; padding: 8px 12px; border-radius: 6px; background: var(--accent-soft); font-size: 0.875rem; }
+.day.big .tip { background: color-mix(in srgb, var(--torii) 14%, var(--paper)); }
+
+/* 예산표 */
+.table-box { overflow-x: auto; background: var(--paper); border: 1px solid var(--line); border-radius: 8px; }
+table { width: 100%; border-collapse: collapse; min-width: 520px; }
+th, td { padding: 11px 16px; text-align: left; border-bottom: 1px solid var(--line); }
+thead th { font-size: 0.75rem; color: var(--muted); letter-spacing: 0.06em; font-weight: 700; }
+td.r, th.r { text-align: right; }
+td.calc { color: var(--muted); font-size: 0.875rem; }
+tfoot td { border-bottom: 0; font-weight: 700; }
+tfoot td.r { color: var(--accent); font-size: 1.05rem; }
+.group td { background: var(--bg); font-size: 0.75rem; font-weight: 700; color: var(--muted); letter-spacing: 0.06em; padding-block: 6px; }
+
+/* 참고 */
+.notes { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+.notes section { background: var(--paper); border: 1px solid var(--line); border-radius: 8px; padding: 16px 18px; min-width: 0; }
+.notes h3 { font-size: 1.1rem; margin-bottom: 6px; }
+.notes ul { margin: 0; padding-left: 1.1em; display: grid; gap: 4px; }
+.foot { color: var(--muted); font-size: 0.8rem; margin: 0; }
+
+@media (max-width: 640px) {
+  .facts { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .facts div:nth-child(3) { border-left: 0; }
+  .facts div:nth-child(n+3) { border-top: 1px solid var(--line); }
+  .day { grid-template-columns: 48px minmax(0, 1fr); gap: 12px; }
+  .badge { width: 48px; height: 50px; }
+  .badge b { font-size: 1.3rem; }
+  .day::before { left: 23px; top: 50px; }
+  .notes { grid-template-columns: 1fr; }
+}
+</style>
+
+<main class="wrap">
+  <header class="intro">
+    <span class="eyebrow">OSAKA · KANSAI</span>
+    <h1>오사카 가족여행 4박 5일</h1>
+    <p>숙소는 난바에 4박 내내 그대로 묵습니다. 간사이공항에서 전철 한 번에 오고, 도톤보리와 쇼핑 거리가 걸어서 갈 거리입니다.</p>
+    <dl class="facts">
+      <div><dt>인원</dt><dd>4인 가족</dd></div>
+      <div><dt>기간</dt><dd>4박 5일</dd></div>
+      <div><dt>1인 예산</dt><dd class="num">1,655,000원</dd></div>
+      <div class="total"><dt>가족 총예산</dt><dd class="num">6,620,000원</dd></div>
+    </dl>
+  </header>
+
+  <section aria-labelledby="h-plan">
+    <h2 id="h-plan">날짜별 일정</h2>
+    <ol class="days">
+      <li class="day">
+        <div class="badge"><small>DAY</small><b>1</b></div>
+        <div class="card">
+          <h3>도착하고 도톤보리 구경</h3>
+          <p class="area">간사이공항 → 난바</p>
+          <dl class="slots">
+            <div><dt>오전</dt><dd>인천 출발, 간사이공항 도착</dd></div>
+            <div><dt>점심</dt><dd>난카이 전철(라피트)로 난바까지 약 40분</dd></div>
+            <div><dt>오후</dt><dd>숙소에 짐 맡기고 근처 산책</dd></div>
+            <div><dt>저녁</dt><dd>도톤보리 글리코 간판, 오코노미야키·타코야키</dd></div>
+          </dl>
+          <p class="tip">시간이 남으면 도톤보리 리버크루즈(약 20분)를 타 보세요.</p>
+        </div>
+      </li>
+      <li class="day big">
+        <div class="badge"><small>DAY</small><b>2</b></div>
+        <div class="card">
+          <h3>유니버설 스튜디오 재팬</h3>
+          <p class="area">난바에서 전철 약 30분 · 하루 종일</p>
+          <dl class="slots">
+            <div><dt>아침</dt><dd>개장 시간에 맞춰 일찍 출발</dd></div>
+            <div><dt>오전</dt><dd>닌텐도 월드, 해리포터 구역부터 먼저</dd></div>
+            <div><dt>오후</dt><dd>쇼와 퍼레이드, 나머지 놀이기구</dd></div>
+            <div><dt>저녁</dt><dd>공원 안이나 유니버설시티워크에서</dd></div>
+          </dl>
+          <p class="tip">입장료가 가장 많이 드는 날입니다. 날짜마다 가격이 달라서 미리 예매하세요. 대기 줄을 줄이는 익스프레스 패스를 사면 훨씬 편합니다.</p>
+        </div>
+      </li>
+      <li class="day">
+        <div class="badge"><small>DAY</small><b>3</b></div>
+        <div class="card">
+          <h3>교토 당일치기</h3>
+          <p class="area">오사카 → 교토 → 오사카</p>
+          <dl class="slots">
+            <div><dt>오전</dt><dd>후시미이나리 신사, 빨간 도리이 길 (무료)</dd></div>
+            <div><dt>점심</dt><dd>기온 근처에서 우동이나 소바</dd></div>
+            <div><dt>오후</dt><dd>기요미즈데라, 산넨자카 산책</dd></div>
+            <div><dt>저녁</dt><dd>오사카로 돌아와 난바에서 저녁</dd></div>
+          </dl>
+          <p class="tip">아이들이 사슴을 좋아하면 교토 대신 나라도 좋습니다. 난바에서 약 40분이고 나라공원은 무료입니다.</p>
+        </div>
+      </li>
+      <li class="day">
+        <div class="badge"><small>DAY</small><b>4</b></div>
+        <div class="card">
+          <h3>오사카성과 수족관</h3>
+          <p class="area">오사카성 → 덴포잔 → 우메다</p>
+          <dl class="slots">
+            <div><dt>오전</dt><dd>오사카성 공원 산책, 천수각 관람</dd></div>
+            <div><dt>점심</dt><dd>성 근처나 우메다에서</dd></div>
+            <div><dt>오후</dt><dd>가이유칸 수족관(고래상어), 덴포잔 대관람차</dd></div>
+            <div><dt>저녁</dt><dd>우메다나 신사이바시에서 마지막 저녁</dd></div>
+          </dl>
+          <p class="tip">가이유칸은 아이들 만족도가 높은 곳입니다. 주말 오후는 붐비니 온라인 예매가 편합니다.</p>
+        </div>
+      </li>
+      <li class="day">
+        <div class="badge"><small>DAY</small><b>5</b></div>
+        <div class="card">
+          <h3>시장 들르고 귀국</h3>
+          <p class="area">난바 → 간사이공항</p>
+          <dl class="slots">
+            <div><dt>아침</dt><dd>구로몬시장에서 간단히 (숙소에서 걸어서)</dd></div>
+            <div><dt>오전</dt><dd>신사이바시, 돈키호테에서 기념품 쇼핑</dd></div>
+            <div><dt>오후</dt><dd>난카이 전철로 간사이공항, 귀국</dd></div>
+          </dl>
+        </div>
+      </li>
+    </ol>
+  </section>
+
+  <section aria-labelledby="h-budget">
+    <h2 id="h-budget">예산</h2>
+    <div class="table-box">
+      <table>
+        <thead>
+          <tr><th scope="col">항목</th><th scope="col">계산</th><th scope="col" class="r">1인당</th><th scope="col" class="r">4인 가족</th></tr>
+        </thead>
+        <tbody>
+          <tr class="group"><td colspan="4">이동</td></tr>
+          <tr><td>항공권</td><td class="calc">저가항공 왕복</td><td class="r num">400,000</td><td class="r num">1,600,000</td></tr>
+          <tr><td>공항 교통</td><td class="calc">난카이 전철 왕복</td><td class="r num">30,000</td><td class="r num">120,000</td></tr>
+          <tr><td>시내 교통</td><td class="calc">5일 × 15,000원</td><td class="r num">75,000</td><td class="r num">300,000</td></tr>
+          <tr class="group"><td colspan="4">현지</td></tr>
+          <tr><td>숙소</td><td class="calc">4박 × 100,000원</td><td class="r num">400,000</td><td class="r num">1,600,000</td></tr>
+          <tr><td>식비</td><td class="calc">5일 × 87,500원</td><td class="r num">437,500</td><td class="r num">1,750,000</td></tr>
+          <tr><td>입장료</td><td class="calc">5일 × 62,500원</td><td class="r num">312,500</td><td class="r num">1,250,000</td></tr>
+        </tbody>
+        <tfoot>
+          <tr><td>합계</td><td></td><td class="r num">1,655,000원</td><td class="r num">6,620,000원</td></tr>
+        </tfoot>
+      </table>
+    </div>
+  </section>
+
+  <section class="notes" aria-label="참고사항">
+    <section>
+      <h3>하루 식비 (1인 87,500원)</h3>
+      <ul>
+        <li>아침 15,000원: 호텔 조식이나 편의점</li>
+        <li>점심 25,000원: 라멘, 정식 등</li>
+        <li>저녁 40,000원: 조금 좋은 식당</li>
+        <li>간식·음료 7,500원</li>
+      </ul>
+    </section>
+    <section>
+      <h3>입장료는 넉넉합니다</h3>
+      <ul>
+        <li>가족 입장료 예산은 125만 원입니다.</li>
+        <li>유니버설 스튜디오, 수족관, 교토 사찰을 다 넣어도 대략 50~60만 원입니다.</li>
+        <li>남는 돈은 익스프레스 패스나 기념품에 쓸 수 있습니다.</li>
+      </ul>
+    </section>
+    <section>
+      <h3>항공권</h3>
+      <ul>
+        <li>비수기에 일찍 예약하면 1인 25~30만 원입니다.</li>
+        <li>성수기나 대형 항공사는 50~70만 원까지 오릅니다.</li>
+        <li>만 2~11세도 성인과 요금 차이가 크지 않은 경우가 많습니다.</li>
+      </ul>
+    </section>
+    <section>
+      <h3>교통</h3>
+      <ul>
+        <li>평소에는 교통카드(ICOCA)로 타면 됩니다.</li>
+        <li>교토 가는 3일차와 이동이 많은 4일차만 교통 패스를 따져 보세요.</li>
+        <li>일본 철도는 어린이 요금이 절반 정도입니다.</li>
+      </ul>
+    </section>
+  </section>
+
+  <p class="foot">금액은 원화 기준 대략적인 추정입니다. 입장료와 전철 요금은 자주 바뀌니 예약 전에 공식 사이트에서 확인하세요.</p>
+</main>

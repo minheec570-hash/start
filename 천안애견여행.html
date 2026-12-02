@@ -1,0 +1,166 @@
+<!doctype html>
+<html lang="ko">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>천안 애견펜션 · 반려견 나들이 (4인 1박 2일)</title>
+<style>
+/* Layout: 위에 요약 숫자, 펜션 카드 2장, 가볼 곳 사진 카드, 코스 표, 경비 표, 사진 출처 */
+:root {
+  --bg: #f6f4ef; --paper: #fff; --ink: #222018; --muted: #6c675a; --line: #e2ddd0;
+  --accent: #2f6b4f; --accent-soft: #e5efe8; --warn: #9a5a12;
+  --font: "Malgun Gothic", "Apple SD Gothic Neo", sans-serif;
+}
+@media (prefers-color-scheme: dark) {
+  :root { --bg: #15161a; --paper: #1d1f24; --ink: #e8e6e0; --muted: #a39f94; --line: #33363d; --accent: #7fc4a0; --accent-soft: #22302a; --warn: #e0a55c; color-scheme: dark; }
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--ink); font-family: var(--font); line-height: 1.6; }
+.wrap { max-width: 980px; margin: 0 auto; padding: 36px 18px 60px; display: grid; gap: 40px; }
+header h1 { margin: 0 0 6px; font-size: clamp(1.5rem, 4vw, 2.1rem); text-wrap: balance; }
+header p { margin: 0; color: var(--muted); }
+.stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; margin-top: 18px; }
+.stat { background: var(--paper); border: 1px solid var(--line); border-radius: 10px; padding: 12px 14px; }
+.stat b { display: block; font-size: 1.3rem; color: var(--accent); font-variant-numeric: tabular-nums; }
+.stat span { font-size: .82rem; color: var(--muted); }
+h2 { margin: 0 0 14px; font-size: 1.25rem; display: flex; align-items: baseline; gap: 8px; }
+h2 small { color: var(--muted); font-weight: 400; font-size: .85rem; }
+.cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 16px; }
+.card { background: var(--paper); border: 1px solid var(--line); border-radius: 12px; overflow: hidden; display: flex; flex-direction: column; }
+.card figure { margin: 0; aspect-ratio: 16 / 10; background: var(--accent-soft); position: relative; }
+.card img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.card figure .ph { position: absolute; inset: 0; display: grid; place-items: center; color: var(--muted); font-size: .85rem; text-align: center; padding: 10px; }
+.card figure figcaption { position: absolute; right: 6px; bottom: 6px; background: rgba(0,0,0,.55); color: #fff; font-size: .68rem; padding: 1px 6px; border-radius: 4px; }
+.card .body { padding: 14px 16px 16px; display: grid; gap: 6px; }
+.card h3 { margin: 0; font-size: 1.08rem; }
+.tag { display: inline-block; font-size: .75rem; color: var(--accent); background: var(--accent-soft); border-radius: 999px; padding: 1px 9px; margin-right: 4px; }
+.card p { margin: 0; font-size: .92rem; }
+.card .warn { color: var(--warn); font-size: .85rem; }
+table { width: 100%; border-collapse: collapse; background: var(--paper); border: 1px solid var(--line); border-radius: 10px; overflow: hidden; font-size: .93rem; }
+th, td { padding: 10px 12px; border-bottom: 1px solid var(--line); text-align: left; vertical-align: top; }
+thead th { background: var(--accent-soft); font-size: .82rem; color: var(--muted); font-weight: 600; }
+td.n, th.n { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+tfoot td { font-weight: 700; border-bottom: 0; }
+tfoot .n { color: var(--accent); font-size: 1.05rem; }
+.note { color: var(--muted); font-size: .85rem; margin: 10px 0 0; }
+.credits { font-size: .75rem; color: var(--muted); }
+.credits a { color: inherit; }
+@media (max-width: 560px) { th, td { padding: 8px; } }
+</style>
+<body>
+<div class="wrap">
+
+<header>
+  <h1>천안 애견펜션 · 반려견 나들이</h1>
+  <p>4인 + 반려견, 1박 2일 기준 · 2026년 12월 정리</p>
+  <div class="stats">
+    <div class="stat"><b>2곳</b><span>애견 동반 펜션</span></div>
+    <div class="stat"><b>7곳</b><span>반려견과 가볼 곳</span></div>
+    <div class="stat"><b>45~63만원</b><span>4인 예상 경비</span></div>
+    <div class="stat"><b>11~16만원</b><span>1인 예상 경비</span></div>
+  </div>
+</header>
+
+<section>
+  <h2>애견펜션 <small>천안 동남구</small></h2>
+  <div class="cards">
+    <article class="card">
+      <figure><img src="https://thumb.wikimedia.org/wikipedia/commons/thumb/0/07/Gun_dog_running_on_grass.JPG/960px-Gun_dog_running_on_grass.JPG" alt="잔디에서 뛰는 개 (참고 사진)" loading="lazy"><figcaption>참고 사진</figcaption></figure>
+      <div class="body">
+        <h3>프렌즈애견빌리지</h3>
+        <div><span class="tag">목천읍</span><span class="tag">독채</span><span class="tag">모든 견종</span></div>
+        <p>객실마다 울타리 친 개인 잔디마당, 단독 바비큐장과 불멍존. 수영장은 철에 따라 운영. 입실 15시 · 퇴실 11시.</p>
+        <p class="warn">5대 맹견과 맹견 믹스는 들어갈 수 없습니다.</p>
+      </div>
+    </article>
+    <article class="card">
+      <figure><img src="https://thumb.wikimedia.org/wikipedia/commons/thumb/5/58/Charcoal_grill_ready_for_barbecue_with_ashes_arranged_neatly_at_summer_gathering_in_backyard.jpg/960px-Charcoal_grill_ready_for_barbecue_with_ashes_arranged_neatly_at_summer_gathering_in_backyard.jpg" alt="숯불 바비큐 그릴 (참고 사진)" loading="lazy"><figcaption>참고 사진</figcaption></figure>
+      <div class="body">
+        <h3>천안애견펜션 소풍</h3>
+        <div><span class="tag">병천면</span><span class="tag">애견 전용</span><span class="tag">대형견 가능</span></div>
+        <p>애견 전용 펜션으로 대형견과 단체 손님도 받는다고 소개합니다. 예약 사이트 표시가 약 20만원.</p>
+        <p class="warn">날짜와 객실에 따라 요금이 다릅니다.</p>
+      </div>
+    </article>
+  </div>
+  <p class="note">펜션 사진은 실제 펜션 사진이 아닌 분위기 참고용입니다. 실제 모습은 각 펜션 예약 페이지에서 확인하세요.</p>
+</section>
+
+<section>
+  <h2>반려견과 가볼 곳 <small>천안 · 아산</small></h2>
+  <div class="cards">
+    <article class="card">
+      <figure><img src="https://thumb.wikimedia.org/wikipedia/commons/thumb/8/80/Oeam_Folk_Village_2010.JPG/960px-Oeam_Folk_Village_2010.JPG" alt="아산 외암민속마을 돌담길" loading="lazy"></figure>
+      <div class="body">
+        <h3>외암민속마을</h3>
+        <div><span class="tag">아산</span><span class="tag">대형견 가능</span><span class="tag">주차장</span></div>
+        <p>전통 가옥과 돌담길, 개울. 대형견과 소형견 모두 들어갈 수 있습니다.</p>
+      </div>
+    </article>
+    <article class="card">
+      <figure><img src="https://thumb.wikimedia.org/wikipedia/commons/thumb/a/a3/Asan_Gingko_Tree_Road.jpg/960px-Asan_Gingko_Tree_Road.jpg" alt="아산 곡교천 은행나무길" loading="lazy"></figure>
+      <div class="body">
+        <h3>곡교천 은행나무길</h3>
+        <div><span class="tag">아산</span><span class="tag">그늘 산책로</span></div>
+        <p>주변에 반려견과 야외 자리에서 먹을 수 있는 국수집·카페가 있다는 후기가 있습니다 (2023년 글).</p>
+      </div>
+    </article>
+    <article class="card">
+      <figure><img src="https://thumb.wikimedia.org/wikipedia/commons/thumb/5/5d/%EC%95%84%EC%82%B0_%EC%8B%A0%EC%A0%95%ED%98%B8_%EA%B0%80%EC%9D%84.jpg/960px-%EC%95%84%EC%82%B0_%EC%8B%A0%EC%A0%95%ED%98%B8_%EA%B0%80%EC%9D%84.jpg" alt="아산 신정호 가을 풍경" loading="lazy"></figure>
+      <div class="body">
+        <h3>신정호</h3>
+        <div><span class="tag">아산</span><span class="tag">호수 산책</span></div>
+        <p>호수 둘레를 걷는 산책로. 둘째 날 오전 산책 코스로 좋습니다.</p>
+      </div>
+    </article>
+  </div>
+
+  <table style="margin-top:16px">
+    <thead><tr><th>사진 없는 곳</th><th>지역</th><th>특징</th></tr></thead>
+    <tbody>
+      <tr><td>피나클랜드 수목원</td><td>아산</td><td>반려견 동반 수목원. 입장료가 있으니 확인하세요</td></tr>
+      <tr><td>세계꽃식물원</td><td>아산</td><td>반려견 동반 가능 장소로 소개됩니다</td></tr>
+      <tr><td>도솔공원 · 광덕산</td><td>천안</td><td>가볍게 걷기 좋은 공원과 산</td></tr>
+      <tr><td>애견카페 (코지그라운드, 어뮤즈, 하트멍, 멍자네)</td><td>천안</td><td>몸무게 제한이나 입장료가 있는 곳이 있습니다</td></tr>
+    </tbody>
+  </table>
+</section>
+
+<section>
+  <h2>추천 1박 2일 코스</h2>
+  <table>
+    <thead><tr><th>일정</th><th>오전</th><th>점심</th><th>오후</th><th>저녁</th></tr></thead>
+    <tbody>
+      <tr><td><b>1일차</b></td><td>외암민속마을</td><td>곡교천 은행나무길 주변</td><td>펜션 입실 (15시)</td><td>마당 바비큐 · 불멍</td></tr>
+      <tr><td><b>2일차</b></td><td>퇴실 (11시) → 신정호 산책</td><td>신정호 주변</td><td>피나클랜드 수목원</td><td>귀가</td></tr>
+    </tbody>
+  </table>
+</section>
+
+<section>
+  <h2>4인 예상 경비 <small>1박 2일</small></h2>
+  <table>
+    <thead><tr><th>항목</th><th>내용</th><th class="n">금액</th></tr></thead>
+    <tbody>
+      <tr><td>애견펜션</td><td>1박</td><td class="n">20~30만원</td></tr>
+      <tr><td>식비</td><td>바비큐 재료 포함, 4인 2일</td><td class="n">20~25만원</td></tr>
+      <tr><td>입장료 · 카페</td><td>수목원, 애견카페 등</td><td class="n">3~5만원</td></tr>
+      <tr><td>기름값 · 주차</td><td>천안·아산 안 이동</td><td class="n">2~3만원</td></tr>
+    </tbody>
+    <tfoot><tr><td>합계</td><td>1인 약 11~16만원</td><td class="n">45~63만원</td></tr></tfoot>
+  </table>
+  <p class="note">일반 시세로 잡은 추정치입니다. 펜션 요금, 반려견 크기 제한, 추가 요금은 예약 전에 꼭 직접 확인하세요. 식당은 개모차에 태우면 들어갈 수 있는 곳이 있지만 가게마다 다르니 전화로 확인하는 편이 안전합니다.</p>
+</section>
+
+<footer class="credits">
+  사진 출처 (Wikimedia Commons):
+  <a href="https://commons.wikimedia.org/wiki/File:Oeam_Folk_Village_2010.JPG">외암민속마을 — Jjw, CC BY-SA 3.0</a> ·
+  <a href="https://commons.wikimedia.org/wiki/File:Asan_Gingko_Tree_Road.jpg">곡교천 은행나무길 — travel oriented, CC BY-SA 2.0</a> ·
+  <a href="https://commons.wikimedia.org/wiki/File:%EC%95%84%EC%82%B0_%EC%8B%A0%EC%A0%95%ED%98%B8_%EA%B0%80%EC%9D%84.jpg">신정호 — Bongsun, CC BY-SA 4.0</a> ·
+  <a href="https://commons.wikimedia.org/wiki/File:Gun_dog_running_on_grass.JPG">잔디 위의 개 — Editor abcdef, CC0</a> ·
+  <a href="https://commons.wikimedia.org/wiki/File:Charcoal_grill_ready_for_barbecue_with_ashes_arranged_neatly_at_summer_gathering_in_backyard.jpg">바비큐 그릴 — Shixart1985, CC BY 2.0</a>
+  <br>정보 출처: 반려생활, 살랑레터, 미리트래블, 당근 커뮤니티, 투어비스, 천안애견펜션소풍 페이스북
+</footer>
+
+</div>
+</body>
+</html>

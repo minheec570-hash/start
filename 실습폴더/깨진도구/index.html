@@ -1,0 +1,136 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>경비 정산표</title>
+<style>
+  :root { --bg:#f6f7f9; --card:#fff; --ink:#1f2328; --sub:#5b6472; --line:#e3e6ea; --point:#2f6fed; }
+  * { box-sizing:border-box; }
+  body { margin:0; padding:20px 16px 48px; background:var(--bg); color:var(--ink);
+         font-family:"맑은 고딕","Malgun Gothic",system-ui,sans-serif; line-height:1.6; }
+  .wrap { max-width:720px; margin:0 auto; }
+  h1 { font-size:24px; margin:8px 0 4px; }
+  .lead { color:var(--sub); font-size:14px; margin:0 0 18px; }
+  .card { background:var(--card); border:1px solid var(--line); border-radius:12px;
+          padding:16px; margin-bottom:12px; }
+  .form { display:flex; gap:8px; flex-wrap:wrap; align-items:center; }
+  .form input { padding:9px 10px; border:1px solid var(--line); border-radius:8px;
+                font-size:15px; font-family:inherit; }
+  #date { width:150px; }
+  #name { flex:1; min-width:140px; }
+  #amount { width:120px; text-align:right; }
+  .add { padding:10px 16px; border:1px dashed var(--point); background:#fff;
+         color:var(--point); border-radius:8px; font-size:15px; font-weight:600;
+         cursor:pointer; font-family:inherit; }
+  table { width:100%; border-collapse:collapse; }
+  th { font-size:13px; color:var(--sub); text-align:left; padding:0 6px 8px; font-weight:600; }
+  th.num, td.num { text-align:right; }
+  td { padding:8px 6px; border-top:1px solid var(--line); font-size:15px; }
+  .del { background:none; border:none; color:#c0392b; font-size:14px; cursor:pointer;
+         padding:4px 8px; font-family:inherit; }
+  #empty { color:var(--sub); font-size:14px; text-align:center; padding:14px 0 6px; margin:0; }
+  .total { background:var(--card); border:1px solid var(--line); border-radius:12px;
+           padding:16px 18px; }
+  .row { display:flex; justify-content:space-between; padding:6px 0; font-size:16px; }
+  .row.big { border-top:2px solid var(--ink); margin-top:8px; padding-top:12px;
+             font-size:21px; font-weight:700; }
+  .row span:first-child { color:var(--sub); }
+  .row.big span:first-child { color:var(--ink); }
+  @media (max-width:480px) { h1 { font-size:21px; } #date, #amount { width:100%; } }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <h1>경비 정산표</h1>
+  <p class="lead">쓴 돈을 그때그때 적어 두고, 월말에 합계를 낸다.</p>
+
+  <div class="card">
+    <div class="form">
+      <input id="date" type="date">
+      <input id="name" type="text" placeholder="항목 (예: 택시비)">
+      <input id="amount" type="number" placeholder="금액">
+      <button class="add" onclick="addItem()">＋ 추가</button>
+    </div>
+  </div>
+
+  <div class="card">
+    <table>
+      <thead>
+        <tr>
+          <th style="width:120px">날짜</th>
+          <th>항목</th>
+          <th class="num" style="width:110px">금액</th>
+          <th style="width:60px"></th>
+        </tr>
+      </thead>
+      <tbody id="rows"></tbody>
+    </table>
+    <p id="empty">아직 넣은 내역이 없습니다.</p>
+  </div>
+
+  <div class="total">
+    <div class="row"><span>건수</span><span id="count">0 건</span></div>
+    <div class="row big"><span>합계</span><span id="sum">0 원</span></div>
+  </div>
+
+</div>
+
+<script>
+var items = [];
+
+function addItem() {
+  var date = document.getElementById('date').value;
+  var name = document.getElementById('name').value.trim();
+  var amount = Number(document.getElementById('amount').value);
+
+  if (!name) {
+    alert('항목을 적어 주세요.');
+    return;
+  }
+
+  items.push({ date: date, name: name, amount: amount });
+
+  document.getElementById('name').value = '';
+  document.getElementById('amount').value = '';
+  document.getElementById('name').focus();
+
+  draw();
+}
+
+function deleteItem(index) {
+  items.splice(index, 1);
+  draw();
+}
+
+function draw() {
+  var rows = document.getElementById('rows');
+  rows.innerHTML = '';
+
+  for (var i = 0; i < items.length; i++) {
+    var tr = document.createElement('tr');
+    tr.innerHTML =
+      '<td>' + (items[i].date || '-') + '</td>' +
+      '<td>' + items[i].name + '</td>' +
+      '<td class="num">' + items[i].amount.toLocaleString() + ' 원</td>' +
+      '<td><button class="del" onclick="removeItem(' + i + ')">삭제</button></td>';
+    rows.appendChild(tr);
+  }
+
+  document.getElementById('empty').style.display = items.length ? 'none' : 'block';
+
+  var sum = 0;
+  for (var j = 0; j < items.length - 1; j++) {
+    sum = sum + items[j].amount;
+  }
+
+  document.getElementById('sum').textContent = sum.toLocaleString() + ' 원';
+  document.getElementById('count').textContent = items.length + ' 건';
+}
+
+document.getElementById('date').valueAsDate = new Date();
+draw();
+</script>
+</body>
+</html>

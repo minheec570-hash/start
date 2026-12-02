@@ -1,0 +1,371 @@
+<title>오사카 여행경비</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap">
+<style>
+/* Layout: 한 장짜리 견적서 — 위에 품목 표, 아래 오른쪽에 공급가액·부가세·총액 합계 블록 */
+:root {
+  --bg: #f3f4f7;
+  --paper: #ffffff;
+  --ink: #1b2130;
+  --muted: #646c7e;
+  --line: #dde0e8;
+  --accent: #2f4fa8;
+  --accent-soft: #e7ecf8;
+  --danger: #b4323a;
+  --seal: #c23b3b;
+  --font-body: "IBM Plex Sans KR", "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
+  --font-num: "IBM Plex Mono", ui-monospace, "Consolas", monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #12151c; --paper: #1a1e28; --ink: #e6e8ee; --muted: #9aa2b4; --line: #2d3342;
+    --accent: #8ea8f0; --accent-soft: #232b40; --danger: #f08a90; --seal: #ef7a7a;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #12151c; --paper: #1a1e28; --ink: #e6e8ee; --muted: #9aa2b4; --line: #2d3342;
+  --accent: #8ea8f0; --accent-soft: #232b40; --danger: #f08a90; --seal: #ef7a7a;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+body {
+  background: var(--bg); color: var(--ink);
+  font-family: var(--font-body); font-size: 15px; line-height: 1.5;
+  padding-block: 32px 48px;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+}
+.sheet {
+  max-width: 920px; margin: 0 auto;
+  background: var(--paper); border: 1px solid var(--line); border-radius: 6px;
+  padding: clamp(18px, 4vw, 40px);
+  display: grid; gap: 28px;
+}
+header { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 12px; border-bottom: 2px solid var(--ink); padding-bottom: 14px; }
+h1 { margin: 0; font-size: 1.75rem; font-weight: 700; letter-spacing: 0.5em; text-wrap: balance; }
+h1 small { display: block; font-size: 0.72rem; letter-spacing: 0.12em; color: var(--muted); font-weight: 500; margin-bottom: 4px; }
+.vat-ctl { display: flex; align-items: center; gap: 8px; color: var(--muted); font-size: 0.875rem; }
+.vat-ctl input { width: 4.2em; }
+.client { display: flex; flex-wrap: wrap; align-items: baseline; gap: 8px; margin: -12px 0 0; font-size: 1.05rem; }
+.client label { color: var(--muted); font-size: 0.875rem; letter-spacing: 0.08em; }
+.client input { width: auto; min-width: 0; flex: 0 1 14em; font-size: 1.2rem; font-weight: 600; border-bottom: 1px solid var(--ink); border-radius: 0; padding: 4px 6px; }
+.client span { font-weight: 500; }
+.client .date { margin-left: auto; display: flex; align-items: baseline; gap: 8px; }
+.supplier { border: 1px solid var(--line); border-radius: 4px; margin: 0; padding: 12px 14px 14px; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px 16px; }
+.supplier legend { padding: 0 6px; font-size: 0.75rem; font-weight: 600; letter-spacing: 0.12em; color: var(--muted); }
+.supplier .f { display: grid; grid-template-columns: 6.5em minmax(0, 1fr); align-items: center; gap: 6px; min-width: 0; }
+.supplier .f.wide { grid-column: 1 / -1; }
+.supplier label { font-size: 0.8rem; color: var(--muted); }
+.supplier input { padding: 5px 8px; border-bottom: 1px dashed var(--line); border-radius: 0; }
+@media (max-width: 640px) { .supplier { grid-template-columns: 1fr; } .supplier .f.wide { grid-column: auto; } }
+.client .date input { flex: none; width: auto; font-size: 0.95rem; font-weight: 500; font-family: var(--font-num); border-bottom-color: var(--line); }
+
+table { width: 100%; border-collapse: collapse; }
+thead th {
+  font-size: 0.75rem; font-weight: 600; letter-spacing: 0.08em; color: var(--muted);
+  text-align: left; padding: 8px 6px; border-bottom: 1px solid var(--line);
+}
+th.num, td.num { text-align: right; }
+tbody td { padding: 6px; border-bottom: 1px solid var(--line); vertical-align: middle; }
+td.idx { width: 2.5em; color: var(--muted); font-family: var(--font-num); font-size: 0.8rem; }
+td.amount { font-family: var(--font-num); font-variant-numeric: tabular-nums; font-weight: 500; white-space: nowrap; width: 9.5em; }
+td.del { width: 2.5em; text-align: center; }
+
+input {
+  width: 100%; font: inherit; color: var(--ink); background: transparent;
+  border: 1px solid transparent; border-radius: 4px; padding: 7px 8px;
+}
+input:hover { border-color: var(--line); }
+input:focus { outline: none; border-color: var(--accent); background: var(--accent-soft); }
+input.num { text-align: right; font-family: var(--font-num); font-variant-numeric: tabular-nums; }
+.col-qty { width: 6.5em; }
+.col-price { width: 9.5em; }
+
+button { font: inherit; cursor: pointer; border-radius: 4px; }
+button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.btn-del { border: 0; background: transparent; color: var(--muted); width: 32px; height: 32px; font-size: 1.1rem; line-height: 1; }
+.btn-del:hover { color: var(--danger); background: var(--accent-soft); }
+
+.actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+.btn { border: 1px solid var(--line); background: var(--paper); color: var(--ink); padding: 8px 14px; font-size: 0.875rem; }
+.btn:hover { border-color: var(--accent); color: var(--accent); }
+.btn.primary { background: var(--accent); border-color: var(--accent); color: var(--paper); font-weight: 600; }
+.btn.primary:hover { filter: brightness(1.08); color: var(--paper); }
+
+.summary { display: grid; grid-template-columns: 1fr minmax(0, 360px); gap: 24px; align-items: end; }
+.words { min-width: 0; color: var(--muted); font-size: 0.875rem; }
+.words strong { display: block; color: var(--ink); font-size: 1.05rem; font-weight: 600; margin-top: 4px; word-break: keep-all; overflow-wrap: anywhere; }
+.totals { display: grid; gap: 0; }
+.totals div { display: flex; justify-content: space-between; gap: 16px; padding: 9px 0; border-bottom: 1px solid var(--line); }
+.totals dt { color: var(--muted); }
+.totals dd { margin: 0; font-family: var(--font-num); font-variant-numeric: tabular-nums; font-weight: 500; }
+.totals .grand { border-bottom: 0; border-top: 2px solid var(--ink); margin-top: 4px; padding-top: 12px; }
+.totals .grand dt { color: var(--ink); font-weight: 700; }
+.totals .grand dd { font-size: 1.45rem; font-weight: 600; color: var(--accent); }
+
+.foot { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 8px; color: var(--muted); font-size: 0.8rem; }
+.toast { color: var(--accent); font-weight: 500; }
+
+@media (max-width: 640px) {
+  h1 { font-size: 1.4rem; letter-spacing: 0.3em; }
+  thead { display: none; }
+  table, tbody, tr, td { display: block; width: 100%; }
+  tbody tr {
+    display: grid; grid-template-columns: 1fr 1fr auto; gap: 4px 8px;
+    padding: 10px 0; border-bottom: 1px solid var(--line);
+  }
+  tbody td { border: 0; padding: 0; width: auto !important; }
+  td.idx { display: none; }
+  td.name { grid-column: 1 / 3; }
+  td.del { grid-column: 3; grid-row: 1; }
+  td.qty::before, td.price::before { content: attr(data-label); display: block; font-size: 0.7rem; color: var(--muted); letter-spacing: 0.06em; padding-left: 8px; }
+  td.amount { grid-column: 1 / -1; text-align: right; padding-right: 8px; }
+  td.amount::before { content: "금액  "; color: var(--muted); font-family: var(--font-body); font-size: 0.8rem; font-weight: 400; }
+  .summary { grid-template-columns: 1fr; }
+  .words { order: 2; }
+}
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+</style>
+
+<main class="sheet">
+  <header>
+    <h1><small>QUOTATION</small>견 적 서</h1>
+    <label class="vat-ctl" for="vatRate">부가세율
+      <input id="vatRate" class="num" type="text" inputmode="decimal" value="0"> %
+    </label>
+  </header>
+
+  <p class="client">
+    <label for="client">거래처</label>
+    <input id="client" type="text" value="오사카 가족여행 4인" placeholder="거래처명">
+    <span>귀하</span>
+    <span class="date"><label for="quoteDate">견적일</label><input id="quoteDate" type="date"></span>
+  </p>
+
+  <fieldset class="supplier" id="supplier">
+    <legend>공급자</legend>
+    <div class="f"><label for="sup-bizno">사업자등록번호</label><input id="sup-bizno" data-key="bizno" data-label="사업자등록번호" type="text" inputmode="numeric" placeholder="000-00-00000"></div>
+    <div class="f"><label for="sup-name">상호</label><input id="sup-name" data-key="name" data-label="상호" type="text" placeholder="회사명"></div>
+    <div class="f"><label for="sup-ceo">대표자</label><input id="sup-ceo" data-key="ceo" data-label="대표자" type="text" placeholder="대표자 성명"></div>
+    <div class="f"><label for="sup-tel">연락처</label><input id="sup-tel" data-key="tel" data-label="연락처" type="text" inputmode="tel" placeholder="전화번호"></div>
+    <div class="f"><label for="sup-type">업태 / 종목</label><input id="sup-type" data-key="type" data-label="업태/종목" type="text" placeholder="예: 서비스 / 소프트웨어 개발"></div>
+    <div class="f"><label for="sup-email">이메일</label><input id="sup-email" data-key="email" data-label="이메일" type="email" placeholder="담당자 이메일"></div>
+    <div class="f wide"><label for="sup-addr">주소</label><input id="sup-addr" data-key="addr" data-label="주소" type="text" placeholder="사업장 주소"></div>
+  </fieldset>
+
+  <section aria-label="품목">
+    <table>
+      <thead>
+        <tr>
+          <th scope="col">No</th>
+          <th scope="col">품목</th>
+          <th scope="col" class="num">수량</th>
+          <th scope="col" class="num">단가 (원)</th>
+          <th scope="col" class="num">금액 (원)</th>
+          <th scope="col"><span hidden>삭제</span></th>
+        </tr>
+      </thead>
+      <tbody id="rows"></tbody>
+    </table>
+    <div class="actions">
+      <button type="button" class="btn primary" id="addRow">＋ 줄 추가</button>
+      <button type="button" class="btn" id="copy">결과 복사</button>
+      <button type="button" class="btn" id="reset">모두 지우기</button>
+    </div>
+  </section>
+
+  <section class="summary" aria-label="합계">
+    <p class="words">합계금액 (부가세 포함)<strong id="words">일금 영원정</strong></p>
+    <dl class="totals">
+      <div><dt>공급가액 (합계)</dt><dd id="supply">0</dd></div>
+      <div><dt>부가세 (<span id="vatLabel">10</span>%)</dt><dd id="vat">0</dd></div>
+      <div class="grand"><dt>총액</dt><dd id="total">0원</dd></div>
+    </dl>
+  </section>
+
+  <p class="foot">
+    <span id="hint">수량은 인원(4명), 단가는 1인당 금액입니다. 여행경비라 부가세는 0%로 두었습니다. 금액은 대략적인 추정입니다.</span>
+    <span class="toast" id="toast" role="status"></span>
+  </p>
+</main>
+
+<script>
+(() => {
+  const KEY = "osaka-trip-cost-v1";
+  const $ = (id) => document.getElementById(id);
+  const tbody = $("rows");
+  const fmt = (n) => Math.round(n).toLocaleString("ko-KR");
+  const toNum = (s) => { const n = parseFloat(String(s).replace(/[^\d.]/g, "")); return isFinite(n) ? n : 0; };
+
+  // 수량 = 인원(4명), 단가 = 1인당 금액
+  const EXAMPLE = [
+    { name: "항공권 (저가항공 왕복)", qty: "4", price: "400,000" },
+    { name: "공항 교통 (난카이 전철 왕복)", qty: "4", price: "30,000" },
+    { name: "시내 교통 (5일 × 15,000원)", qty: "4", price: "75,000" },
+    { name: "숙소 (4박 × 100,000원)", qty: "4", price: "400,000" },
+    { name: "식비 (5일 × 87,500원)", qty: "4", price: "437,500" },
+    { name: "입장료 (5일 × 62,500원)", qty: "4", price: "312,500" },
+  ];
+
+  // 숫자 입력란: 입력하는 동안 천 단위 쉼표를 넣고 커서 위치를 유지
+  function formatLive(input, allowDecimal) {
+    const raw = input.value;
+    const caret = input.selectionStart ?? raw.length;
+    const digitsBefore = raw.slice(0, caret).replace(/[^\d.]/g, "").length;
+    let clean = raw.replace(allowDecimal ? /[^\d.]/g : /[^\d]/g, "");
+    if (allowDecimal) { const i = clean.indexOf("."); if (i >= 0) clean = clean.slice(0, i + 1) + clean.slice(i + 1).replace(/\./g, ""); }
+    const [intPart, dec] = clean.split(".");
+    const intFmt = intPart ? Number(intPart).toLocaleString("ko-KR") : "";
+    const out = dec !== undefined ? (intFmt || "0") + "." + dec : intFmt;
+    input.value = out;
+    let count = 0, pos = 0;
+    while (pos < out.length && count < digitsBefore) { if (/[\d.]/.test(out[pos])) count++; pos++; }
+    try { input.setSelectionRange(pos, pos); } catch (e) {}
+  }
+
+  function addRow(data = { name: "", qty: "1", price: "" }, focus = false) {
+    const tr = document.createElement("tr");
+    tr.innerHTML = `
+      <td class="idx"></td>
+      <td class="name"><input type="text" aria-label="품목" placeholder="품목명"></td>
+      <td class="qty col-qty" data-label="수량"><input class="num" type="text" inputmode="decimal" aria-label="수량" placeholder="0"></td>
+      <td class="price col-price" data-label="단가 (원)"><input class="num" type="text" inputmode="numeric" aria-label="단가" placeholder="0"></td>
+      <td class="amount num">0</td>
+      <td class="del"><button type="button" class="btn-del" aria-label="이 줄 삭제" title="이 줄 삭제">×</button></td>`;
+    const [name, qty, price] = tr.querySelectorAll("input");
+    name.value = data.name; qty.value = data.qty; price.value = data.price;
+    qty.addEventListener("input", () => { formatLive(qty, true); update(); });
+    price.addEventListener("input", () => { formatLive(price, false); update(); });
+    name.addEventListener("input", update);
+    tr.querySelector(".btn-del").addEventListener("click", () => {
+      tr.remove();
+      if (!tbody.children.length) addRow();
+      update();
+    });
+    tbody.appendChild(tr);
+    if (focus) name.focus();
+    return tr;
+  }
+
+  // 금액을 한글로: 1,234,500 → 일금 일백이십삼만사천오백원정
+  function toKorean(n) {
+    n = Math.floor(n);
+    if (n <= 0) return "일금 영원정";
+    const d = ["", "일", "이", "삼", "사", "오", "육", "칠", "팔", "구"];
+    const small = ["", "십", "백", "천"];
+    const big = ["", "만", "억", "조", "경"];
+    let out = "", g = 0;
+    while (n > 0) {
+      const chunk = n % 10000;
+      if (chunk) {
+        let s = "", c = chunk, p = 0;
+        while (c > 0) { const x = c % 10; if (x) s = d[x] + small[p] + s; c = Math.floor(c / 10); p++; }
+        out = s + big[g] + out;
+      }
+      n = Math.floor(n / 10000); g++;
+    }
+    return "일금 " + out + "원정";
+  }
+
+  let totals = { supply: 0, vat: 0, total: 0, rate: 10 };
+
+  function update() {
+    let supply = 0;
+    [...tbody.children].forEach((tr, i) => {
+      tr.querySelector(".idx").textContent = i + 1;
+      const [, qty, price] = tr.querySelectorAll("input");
+      const amt = Math.round(toNum(qty.value) * toNum(price.value));
+      tr.querySelector(".amount").textContent = fmt(amt);
+      supply += amt;
+    });
+    const rate = toNum($("vatRate").value);
+    const vat = Math.floor(supply * rate / 100);
+    const total = supply + vat;
+    totals = { supply, vat, total, rate };
+    $("supply").textContent = fmt(supply);
+    $("vat").textContent = fmt(vat);
+    $("total").textContent = fmt(total) + "원";
+    $("vatLabel").textContent = rate;
+    $("words").textContent = toKorean(total);
+    save();
+  }
+
+  function rowsData() {
+    return [...tbody.children].map((tr) => {
+      const [name, qty, price] = tr.querySelectorAll("input");
+      return { name: name.value, qty: qty.value, price: price.value };
+    });
+  }
+  const supInputs = [...document.querySelectorAll("#supplier input")];
+  function supplierData() {
+    const o = {}; supInputs.forEach((i) => { o[i.dataset.key] = i.value; }); return o;
+  }
+  function save() {
+    try { localStorage.setItem(KEY, JSON.stringify({ rows: rowsData(), rate: $("vatRate").value, client: $("client").value, date: dateEdited ? $("quoteDate").value : "", supplier: supplierData() })); } catch (e) {}
+  }
+  function load() {
+    try { const s = JSON.parse(localStorage.getItem(KEY)); if (s && Array.isArray(s.rows) && s.rows.length) return s; } catch (e) {}
+    return null;
+  }
+
+  let toastTimer;
+  function toast(msg) {
+    $("toast").textContent = msg;
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => { $("toast").textContent = ""; }, 2200);
+  }
+
+  $("addRow").addEventListener("click", () => { addRow(undefined, true); update(); });
+  $("vatRate").addEventListener("input", (e) => { formatLive(e.target, true); update(); });
+  $("client").addEventListener("input", save);
+  supInputs.forEach((i) => i.addEventListener("input", save));
+  $("quoteDate").addEventListener("change", () => { dateEdited = true; save(); });
+  $("reset").addEventListener("click", () => {
+    tbody.innerHTML = ""; addRow(); update(); toast("모두 지웠습니다");
+  });
+  $("copy").addEventListener("click", () => {
+    const lines = rowsData()
+      .filter((r) => r.name || toNum(r.price))
+      .map((r, i) => `${i + 1}. ${r.name || "(품목 없음)"} | ${r.qty} × ${r.price || 0}원 = ${fmt(toNum(r.qty) * toNum(r.price))}원`);
+    const client = $("client").value.trim();
+    const date = $("quoteDate").value;
+    const head = [client ? `거래처: ${client} 귀하` : "", date ? `견적일: ${date}` : ""].filter(Boolean);
+    const sup = supInputs.filter((i) => i.value.trim()).map((i) => `  ${i.dataset.label}: ${i.value.trim()}`);
+    if (sup.length) head.push("", "[공급자]", ...sup);
+    const text = [...(head.length ? [...head, ""] : []), ...lines, "",
+      `공급가액: ${fmt(totals.supply)}원`,
+      `부가세(${totals.rate}%): ${fmt(totals.vat)}원`,
+      `총액: ${fmt(totals.total)}원 (${toKorean(totals.total)})`].join("\n");
+    const done = () => toast("복사했습니다");
+    const fallback = () => {
+      const ta = document.createElement("textarea");
+      ta.value = text; document.body.appendChild(ta); ta.select();
+      try { document.execCommand("copy") ? done() : toast("복사가 막혀 있습니다. 직접 선택해 복사하세요"); }
+      catch (e) { toast("복사가 막혀 있습니다. 직접 선택해 복사하세요"); }
+      ta.remove();
+    };
+    try { navigator.clipboard.writeText(text).then(done, fallback); } catch (e) { fallback(); }
+  });
+
+  // 견적일: 기본은 오늘 날짜. 직접 바꾼 경우에만 그 날짜를 저장해 둔다
+  let dateEdited = false;
+  const now = new Date();
+  $("quoteDate").value = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}-${String(now.getDate()).padStart(2, "0")}`;
+
+  const saved = load();
+  if (saved && saved.date) { $("quoteDate").value = saved.date; dateEdited = true; }
+  if (saved) {
+    saved.rows.forEach((r) => addRow(r));
+    if (saved.rate !== undefined) $("vatRate").value = saved.rate;
+    if (saved.client) $("client").value = saved.client;
+    if (saved.supplier) supInputs.forEach((i) => { if (saved.supplier[i.dataset.key]) i.value = saved.supplier[i.dataset.key]; });
+    $("hint").textContent = "이 브라우저에 저장된 내용을 불러왔습니다. 부가세는 원 미만을 버립니다.";
+  } else {
+    EXAMPLE.forEach((r) => addRow(r));
+  }
+  update();
+})();
+</script>

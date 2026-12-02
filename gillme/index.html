@@ -1,0 +1,419 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Gillme — 나만의 도우미</title>
+<style>
+  :root {
+    --bg: #f6f5f1; --card: #ffffff; --ink: #1f2328; --muted: #6b7280;
+    --line: #e5e3dc; --accent: #2f7d5b; --accent-soft: #e3f1ea; --danger: #c2410c;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root { --bg: #16181b; --card: #1f2226; --ink: #e8e6e1; --muted: #9aa0a6;
+            --line: #2e3237; --accent: #5fbf92; --accent-soft: #23352d; --danger: #f08a5d; }
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: system-ui, -apple-system, "Segoe UI", "Malgun Gothic", sans-serif;
+         background: var(--bg); color: var(--ink); }
+  .wrap { max-width: 720px; margin: 0 auto; padding: 32px 20px 64px; }
+  header { display: flex; align-items: baseline; justify-content: space-between; margin-bottom: 20px; }
+  h1 { margin: 0; font-size: 28px; letter-spacing: -0.5px; }
+  h1 span { color: var(--accent); }
+  #today { color: var(--muted); font-size: 14px; }
+  nav { display: flex; gap: 6px; background: var(--card); border: 1px solid var(--line);
+        border-radius: 12px; padding: 4px; margin-bottom: 20px; }
+  nav button { flex: 1; border: 0; background: transparent; color: var(--muted); padding: 10px;
+               border-radius: 9px; font: inherit; font-weight: 600; cursor: pointer; }
+  nav button.active { background: var(--accent-soft); color: var(--accent); }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 18px; }
+  form { display: flex; gap: 8px; margin-bottom: 14px; }
+  input[type=text], textarea { flex: 1; font: inherit; color: var(--ink); background: var(--bg);
+        border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; outline: none; }
+  input[type=text]:focus, textarea:focus { border-color: var(--accent); }
+  .btn { border: 0; background: var(--accent); color: #fff; font: inherit; font-weight: 600;
+         padding: 10px 16px; border-radius: 10px; cursor: pointer; }
+  ul { list-style: none; margin: 0; padding: 0; }
+  li { display: flex; align-items: center; gap: 10px; padding: 10px 4px; border-top: 1px solid var(--line); }
+  li:first-child { border-top: 0; }
+  li .text { flex: 1; word-break: break-word; }
+  li.done .text { text-decoration: line-through; color: var(--muted); }
+  input[type=checkbox] { width: 18px; height: 18px; accent-color: var(--accent); cursor: pointer; }
+  .x { border: 0; background: none; color: var(--muted); cursor: pointer; font-size: 18px; padding: 2px 6px; }
+  .x:hover { color: var(--danger); }
+  .meta { color: var(--muted); font-size: 13px; margin-top: 10px; }
+  .empty { color: var(--muted); text-align: center; padding: 20px 0; }
+  .days { display: flex; gap: 4px; }
+  .day { width: 26px; height: 26px; border-radius: 7px; border: 1px solid var(--line); background: var(--bg);
+         cursor: pointer; font-size: 11px; color: var(--muted); padding: 0; }
+  .day.on { background: var(--accent); border-color: var(--accent); color: #fff; }
+  .day.today { outline: 2px solid var(--accent); outline-offset: 1px; }
+  .streak { font-size: 12px; color: var(--accent); font-weight: 600; min-width: 54px; text-align: right; }
+  .note { border: 1px solid var(--line); border-radius: 10px; padding: 12px; margin-top: 10px; position: relative; }
+  .note p { margin: 0; white-space: pre-wrap; word-break: break-word; }
+  .note small { color: var(--muted); display: block; margin-top: 6px; }
+  .note .x { position: absolute; top: 6px; right: 6px; }
+  #noteForm { flex-direction: column; }
+  #noteForm .btn { align-self: flex-end; }
+  #search { width: 100%; margin-bottom: 4px; }
+  .hidden { display: none; }
+  select { font: inherit; color: var(--ink); background: var(--bg); border: 1px solid var(--line);
+           border-radius: 10px; padding: 8px 10px; outline: none; cursor: pointer; }
+  li.habit { flex-wrap: wrap; }
+  .habit .text { min-width: 110px; }
+  .habit .text small { display: block; color: var(--muted); font-size: 12px; margin-top: 2px; }
+  .hname { border: 0; background: none; padding: 0; font: inherit; color: inherit; cursor: pointer; text-align: left; }
+  .hname:hover { color: var(--accent); }
+  .day.wk { font-size: 9px; letter-spacing: -0.5px; }
+  .checklist { flex-basis: 100%; margin: 4px 0 2px; padding: 12px 14px; background: var(--bg); border-radius: 10px; }
+  .checklist input[type=text] { background: var(--card); padding: 7px 10px; }
+  .where { font-size: 14px; padding: 2px 2px 8px; margin-bottom: 4px; border-bottom: 1px solid var(--line); }
+  .where b { color: var(--accent); }
+  .where small { color: var(--muted); }
+  .step { display: flex; gap: 10px; align-items: flex-start; padding: 6px 2px; cursor: pointer; line-height: 1.45; }
+  .step input { margin-top: 1px; flex-shrink: 0; }
+  .step.done span { text-decoration: line-through; color: var(--muted); }
+  .step.rot span b { color: var(--accent); }
+  .cl-foot { display: flex; justify-content: space-between; align-items: center; color: var(--muted); font-size: 13px; margin-top: 8px; }
+  .link { border: 0; background: none; color: var(--accent); font: inherit; font-weight: 600; cursor: pointer; padding: 4px; }
+  .ehead { font-weight: 600; font-size: 13px; margin: 14px 0 4px; display: flex; gap: 8px; align-items: center; }
+  .ehead:first-child { margin-top: 0; }
+  .ehead small { font-weight: 400; color: var(--muted); }
+  .erow { display: flex; align-items: center; gap: 4px; padding: 5px 0; border-top: 1px solid var(--line); font-size: 14px; }
+  .erow .t { flex: 1; word-break: break-word; }
+  .mini { border: 1px solid var(--line); background: var(--card); color: var(--ink); border-radius: 6px;
+          width: 26px; height: 26px; cursor: pointer; padding: 0; flex-shrink: 0; }
+  .mini:disabled { opacity: .35; cursor: default; }
+  .mini-sp { width: 26px; flex-shrink: 0; }
+  form.addf { margin: 6px 0 0; }
+  .btn.sm { padding: 6px 12px; font-size: 14px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>Gill<span>me</span></h1>
+    <div id="today"></div>
+  </header>
+
+  <nav>
+    <button data-tab="todos" class="active">할 일</button>
+    <button data-tab="habits">습관</button>
+    <button data-tab="notes">메모</button>
+  </nav>
+
+  <!-- TO-DOS -->
+  <section id="todos" class="card">
+    <form id="todoForm">
+      <input type="text" id="todoInput" placeholder="무엇을 해야 하나요?" autocomplete="off">
+      <button class="btn">추가</button>
+    </form>
+    <ul id="todoList"></ul>
+    <div class="meta" id="todoMeta"></div>
+  </section>
+
+  <!-- HABITS -->
+  <section id="habits" class="card hidden">
+    <form id="habitForm">
+      <input type="text" id="habitInput" placeholder="새 습관 (예: 물 마시기)" autocomplete="off">
+      <select id="habitFreq" title="주기"><option value="daily">매일</option><option value="weekly">매주</option></select>
+      <button class="btn">추가</button>
+    </form>
+    <ul id="habitList"></ul>
+    <div class="meta">칸을 눌러 완료 표시하세요. 매일 습관은 최근 7일, 매주 습관은 최근 7주(월요일 시작)가 표시돼요.
+      매주 습관은 이름을 누르면 체크리스트가 열려요.</div>
+  </section>
+
+  <!-- NOTES -->
+  <section id="notes" class="card hidden">
+    <form id="noteForm">
+      <textarea id="noteInput" rows="3" placeholder="메모를 적어보세요… (Ctrl+Enter로 저장)"></textarea>
+      <button class="btn">메모 저장</button>
+    </form>
+    <input type="text" id="search" placeholder="메모 검색…" autocomplete="off">
+    <div id="noteList"></div>
+  </section>
+</div>
+
+<script>
+const KEY = 'gillme-v1';
+let store = null;
+try { store = window.localStorage; store.getItem(KEY); } catch { store = null; } // unavailable (e.g. sandboxed preview)
+let saved = {};
+try { saved = JSON.parse((store && store.getItem(KEY)) || '{}'); } catch { saved = {}; }
+const state = Object.assign({ todos: [], habits: [], notes: [] }, saved);
+const save = () => { try { store && store.setItem(KEY, JSON.stringify(state)); } catch {} };
+const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+const esc = s => s.replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const pad = n => String(n).padStart(2, '0');
+const dayKey = d => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`; // local date
+const lastDays = n => [...Array(n)].map((_, i) => { const d = new Date(); d.setHours(12,0,0,0); d.setDate(d.getDate() - (n - 1 - i)); return d; });
+const weekStart = date => { const d = new Date(date); d.setHours(12,0,0,0); d.setDate(d.getDate() - (d.getDay() + 6) % 7); return d; }; // Monday
+const weekKey = date => dayKey(weekStart(date));
+const lastWeeks = n => [...Array(n)].map((_, i) => { const d = weekStart(new Date()); d.setDate(d.getDate() - 7 * (n - 1 - i)); return d; });
+const DAYS = ['일', '월', '화', '수', '목', '금', '토'];
+const step = (text, rot) => rot ? { id: uid(), text, rot: true } : { id: uid(), text };
+
+const bathroomTargets = () => [step('화장실 1'), step('화장실 2')];
+function bathroomHabit() {
+  return {
+    id: uid(), name: '화장실 청소', freq: 'weekly', pref: 6, days: {}, weeks: {}, check: null,
+    targets: bathroomTargets(),
+    steps: [
+      step('환풍기 켜기, 바닥 물건(샴푸·발매트·슬리퍼) 치우기 · 3분'),
+      step('변기·세면대·벽 아래쪽·바닥에 세제 뿌려두기 · 2분'),
+      step('거울·수전·샤워기 닦기 (세제 불리는 동안) · 4분'),
+      step('세면대 닦기 · 4분'),
+      step('변기 닦기 (안 → 시트 → 겉면 → 바닥 둘레) · 6분'),
+      step('벽 타일 아래쪽·샤워기 주변 닦기 · 5분'),
+      step('바닥 솔질 (안쪽 → 문 쪽), 샤워기로 헹구기 · 6분'),
+      step('이번 주 큰 청소', true),
+      step('스퀴지로 물기 빼기, 물건 제자리, 수건·발매트 교체 · 3분'),
+    ],
+    rotation: [
+      step('배수구 — 머리카락 제거, 트랩 분리 세척 · 5–8분'),
+      step('실리콘·줄눈 곰팡이 — 락스는 환기 필수, 다른 세제와 섞지 않기 · 5–8분'),
+      step('환풍기 커버·천장·조명 · 5–8분'),
+      step('소품 — 칫솔컵·비누받침·샤워기 헤드 물때 · 5–8분'),
+    ],
+  };
+}
+
+// Migrate older data: existing habits are daily; seed the bathroom routine once.
+state.habits.forEach(h => {
+  h.freq = h.freq || 'daily'; h.days = h.days || {};
+  if (h.freq === 'weekly') { h.weeks = h.weeks || {}; h.steps = h.steps || []; h.rotation = h.rotation || []; h.targets = h.targets || []; if (h.pref == null) h.pref = 6; }
+});
+if (!state.seeded) { state.habits.push(bathroomHabit()); state.seeded = true; state.bathTargets = true; save(); }
+if (!state.bathTargets) { // already-seeded bathroom habit gets two alternating bathrooms
+  const b = state.habits.find(h => h.freq === 'weekly' && h.name === '화장실 청소');
+  if (b && !b.targets.length) b.targets = bathroomTargets();
+  state.bathTargets = true; save();
+}
+
+document.getElementById('today').textContent =
+  new Date().toLocaleDateString('ko-KR', { weekday: 'long', month: 'long', day: 'numeric' });
+
+// Tabs
+document.querySelectorAll('nav button').forEach(b => b.onclick = () => {
+  document.querySelectorAll('nav button').forEach(x => x.classList.toggle('active', x === b));
+  document.querySelectorAll('section').forEach(s => s.classList.toggle('hidden', s.id !== b.dataset.tab));
+});
+
+// To-dos
+function renderTodos() {
+  const list = document.getElementById('todoList');
+  list.innerHTML = state.todos.length ? state.todos.map(t => `
+    <li class="${t.done ? 'done' : ''}" data-id="${t.id}">
+      <input type="checkbox" ${t.done ? 'checked' : ''}>
+      <span class="text">${esc(t.text)}</span>
+      <button class="x" title="삭제">×</button>
+    </li>`).join('') : '<div class="empty">할 일이 없어요. 잘했어요!</div>';
+  const left = state.todos.filter(t => !t.done).length;
+  document.getElementById('todoMeta').textContent = state.todos.length ? `남은 일 ${left}개 · 완료 ${state.todos.length - left}개` : '';
+}
+document.getElementById('todoForm').onsubmit = e => {
+  e.preventDefault();
+  const i = document.getElementById('todoInput'), text = i.value.trim();
+  if (!text) return;
+  state.todos.unshift({ id: uid(), text, done: false }); i.value = ''; save(); renderTodos();
+};
+document.getElementById('todoList').onclick = e => {
+  const li = e.target.closest('li'); if (!li) return;
+  const t = state.todos.find(x => x.id === li.dataset.id);
+  if (e.target.type === 'checkbox') t.done = e.target.checked;
+  else if (e.target.classList.contains('x')) state.todos = state.todos.filter(x => x !== t);
+  else return;
+  save(); renderTodos();
+};
+
+// Habits
+function streak(h) {
+  let n = 0; const d = new Date(); d.setHours(12,0,0,0);
+  if (!h.days[dayKey(d)]) d.setDate(d.getDate() - 1); // today not done yet doesn't break streak
+  while (h.days[dayKey(d)]) { n++; d.setDate(d.getDate() - 1); }
+  return n;
+}
+function weekStreak(h) {
+  let n = 0; const d = weekStart(new Date());
+  if (!h.weeks[dayKey(d)]) d.setDate(d.getDate() - 7); // this week not done yet doesn't break streak
+  while (h.weeks[dayKey(d)]) { n++; d.setDate(d.getDate() - 7); }
+  return n;
+}
+// Everything advances only on completed weeks (count of weeks completed before the given week).
+// Places alternate each completed week; the rotating task advances once every place has had a turn,
+// so each place still gets every rotating task (2 places × 4 tasks = full cycle in 8 weeks).
+const doneBefore = (h, wk = weekKey(new Date())) => Object.keys(h.weeks).filter(k => k < wk).length;
+const targetIndex = (h, wk) => h.targets.length ? doneBefore(h, wk) % h.targets.length : -1;
+const rotIndex = h => {
+  if (!h.rotation.length) return -1;
+  return Math.floor(doneBefore(h) / Math.max(1, h.targets.length)) % h.rotation.length;
+};
+const targetName = (h, wk) => { const i = targetIndex(h, wk); return i >= 0 ? h.targets[i].text : ''; };
+const visibleSteps = h => h.steps.filter(s => !s.rot || h.rotation.length);
+const checks = h => { // checklist resets each new week
+  const wk = weekKey(new Date());
+  if (!h.check || h.check.week !== wk) h.check = { week: wk, done: {} };
+  return h.check.done;
+};
+function weeklyStatus(h) {
+  const where = h.targets.length ? `${esc(targetName(h))} · ` : '';
+  if (h.weeks[weekKey(new Date())]) return `${where}이번 주 완료 ✓`;
+  const mi = d => (d + 6) % 7, today = mi(new Date().getDay()), pref = mi(h.pref), name = DAYS[h.pref] + '요일';
+  if (today === pref) return `${where}오늘이 ${name}이에요`;
+  if (today === 6) return `${where}오늘이 이번 주 마지막 날이에요`;
+  if (today > pref) return `${where}${name} 지남 · 일요일까지 하면 돼요`;
+  return `${where}이번 주 아직 · ${name} 예정`;
+}
+
+const openHabits = new Set(), editingHabits = new Set();
+
+function checklistHtml(h) {
+  const ri = rotIndex(h), rotText = s => `<b>${esc(s.text)}:</b> ${esc(h.rotation[ri].text)}`;
+  if (!editingHabits.has(h.id)) {
+    const done = checks(h), steps = visibleSteps(h), n = steps.filter(s => done[s.id]).length;
+    const nextWhere = h.targets.length > 1 ? h.targets[(targetIndex(h) + 1) % h.targets.length].text : '';
+    return `<div class="checklist">
+      ${h.targets.length ? `<div class="where">이번 주 청소할 곳: <b>${esc(targetName(h))}</b>
+        ${nextWhere ? `<small>· 완료하면 다음은 ${esc(nextWhere)}</small>` : ''}</div>` : ''}
+      ${steps.length ? steps.map(s => `
+        <label class="step ${done[s.id] ? 'done' : ''} ${s.rot ? 'rot' : ''}">
+          <input type="checkbox" data-act="step" data-step="${s.id}" ${done[s.id] ? 'checked' : ''}>
+          <span>${s.rot ? rotText(s) : esc(s.text)}</span>
+        </label>`).join('') : '<div class="empty">단계가 없어요. 단계 편집에서 추가해보세요.</div>'}
+      <div class="cl-foot"><span>${steps.length ? `${n}/${steps.length} 완료` : ''}</span>
+        <button class="link" data-act="edit">단계 편집</button></div>
+    </div>`;
+  }
+  const row = (s, list, i, len) => `
+    <div class="erow">
+      <span class="t">${s.rot ? `🔄 ${esc(s.text)} <small>(돌아가며 하는 일이 들어가는 자리)</small>` : esc(s.text)}</span>
+      <button class="mini" data-act="up" data-list="${list}" data-i="${i}" ${i === 0 ? 'disabled' : ''} title="위로">↑</button>
+      <button class="mini" data-act="down" data-list="${list}" data-i="${i}" ${i === len - 1 ? 'disabled' : ''} title="아래로">↓</button>
+      ${s.rot ? '<span class="mini-sp"></span>' : `<button class="mini" data-act="rm" data-list="${list}" data-i="${i}" title="삭제">×</button>`}
+    </div>`;
+  const addForm = (list, ph) => `<form class="addf" data-list="${list}"><input type="text" placeholder="${ph}" autocomplete="off"><button class="btn sm">추가</button></form>`;
+  return `<div class="checklist">
+    <div class="ehead">선호 요일
+      <select data-act="pref">${[1, 2, 3, 4, 5, 6, 0].map(d => `<option value="${d}" ${h.pref === d ? 'selected' : ''}>${DAYS[d]}요일</option>`).join('')}</select>
+    </div>
+    <div class="ehead">번갈아 할 곳 <small>완료한 주마다 다음 곳으로 · 이번 주: ${h.targets.length ? esc(targetName(h)) : '없음'}</small></div>
+    ${h.targets.map((s, i) => row(s, 'targets', i, h.targets.length)).join('')}
+    ${addForm('targets', '곳 추가 (예: 화장실 3)')}
+    <div class="ehead">매주 하는 단계</div>
+    ${h.steps.map((s, i) => row(s, 'steps', i, h.steps.length)).join('')}
+    ${addForm('steps', '단계 추가')}
+    <div class="ehead">돌아가며 하는 일 <small>${h.targets.length > 1 ? '모든 곳을 한 번씩 돌면 다음으로' : '완료한 주마다 다음으로'} · 이번 주:${ri >= 0 ? esc(h.rotation[ri].text) : '없음'}</small></div>
+    ${h.rotation.map((s, i) => row(s, 'rotation', i, h.rotation.length)).join('')}
+    ${addForm('rotation', '돌아가며 할 일 추가')}
+    <div class="cl-foot"><span></span><button class="link" data-act="edit">편집 끝</button></div>
+  </div>`;
+}
+
+function renderHabits() {
+  const days = lastDays(7), todayK = dayKey(days[6]), weeks = lastWeeks(7), thisWk = dayKey(weeks[6]);
+  document.getElementById('habitList').innerHTML = state.habits.length ? state.habits.map(h => {
+    const weekly = h.freq === 'weekly', open = openHabits.has(h.id);
+    const cells = weekly
+      ? weeks.map(d => { const k = dayKey(d); return `
+        <button class="day wk ${h.weeks[k] ? 'on' : ''} ${k === thisWk ? 'today' : ''}" data-act="week" data-key="${k}"
+          title="${d.toLocaleDateString('ko-KR')} 시작 주${h.targets.length && (h.weeks[k] || k === thisWk) ? ' · ' + esc(targetName(h, k)) : ''}">${d.getMonth() + 1}/${d.getDate()}</button>`; })
+      : days.map(d => { const k = dayKey(d); return `
+        <button class="day ${h.days[k] ? 'on' : ''} ${k === todayK ? 'today' : ''}" data-act="day" data-key="${k}"
+          title="${d.toLocaleDateString('ko-KR')}">${d.toLocaleDateString('ko-KR', { weekday: 'narrow' })}</button>`; });
+    return `
+    <li class="habit" data-id="${h.id}">
+      <div class="text">${weekly
+        ? `<button class="hname" data-act="open">${open ? '▾' : '▸'} ${esc(h.name)}</button><small>매주 · ${weeklyStatus(h)}</small>`
+        : esc(h.name)}</div>
+      <div class="days">${cells.join('')}</div>
+      <span class="streak" title="연속 기록">${weekly ? weekStreak(h) + '주' : streak(h) + '일'}🔥</span>
+      <button class="x" data-act="del" title="삭제">×</button>
+      ${weekly && open ? checklistHtml(h) : ''}
+    </li>`;
+  }).join('') : '<div class="empty">습관을 추가하고 기록을 시작해보세요.</div>';
+}
+document.getElementById('habitForm').onsubmit = e => {
+  e.preventDefault();
+  const i = document.getElementById('habitInput'), name = i.value.trim();
+  if (!name) return;
+  const freq = document.getElementById('habitFreq').value;
+  const h = freq === 'weekly'
+    ? { id: uid(), name, freq, pref: 6, days: {}, weeks: {}, check: null, steps: [step('이번 주 돌아가며 할 일', true)], rotation: [], targets: [] }
+    : { id: uid(), name, freq, days: {} };
+  if (freq === 'weekly') { openHabits.add(h.id); editingHabits.add(h.id); } // start by adding steps
+  state.habits.push(h); i.value = ''; save(); renderHabits();
+};
+const habitList = document.getElementById('habitList');
+const habitOf = el => state.habits.find(x => x.id === el.closest('li.habit').dataset.id);
+habitList.addEventListener('click', e => {
+  const el = e.target.closest('[data-act]'); if (!el || el.tagName === 'SELECT') return;
+  const h = habitOf(el), { act, key, list } = el.dataset, i = +el.dataset.i;
+  const toggle = (obj, k) => obj[k] ? delete obj[k] : obj[k] = true;
+  switch (act) {
+    case 'day': toggle(h.days, key); break;
+    case 'week': toggle(h.weeks, key); break;
+    case 'open': openHabits.has(h.id) ? openHabits.delete(h.id) : openHabits.add(h.id); renderHabits(); return;
+    case 'edit': editingHabits.has(h.id) ? editingHabits.delete(h.id) : editingHabits.add(h.id); renderHabits(); return;
+    case 'step': {
+      const done = checks(h), steps = visibleSteps(h);
+      el.checked ? done[el.dataset.step] = true : delete done[el.dataset.step];
+      if (steps.length && steps.every(s => done[s.id])) h.weeks[weekKey(new Date())] = true; // all done → week complete
+      break;
+    }
+    case 'up': case 'down': {
+      const arr = h[list], j = act === 'up' ? i - 1 : i + 1;
+      if (j < 0 || j >= arr.length) return;
+      [arr[i], arr[j]] = [arr[j], arr[i]]; break;
+    }
+    case 'rm': h[list].splice(i, 1); break;
+    case 'del':
+      if (!confirm(`"${h.name}" 습관을 삭제할까요?`)) return;
+      state.habits = state.habits.filter(x => x !== h); break;
+    default: return;
+  }
+  save(); renderHabits();
+});
+habitList.addEventListener('submit', e => {
+  e.preventDefault();
+  const f = e.target, h = habitOf(f), list = f.dataset.list, text = f.querySelector('input').value.trim();
+  if (!text) return;
+  h[list].push(step(text)); save(); renderHabits();
+  habitList.querySelector(`li[data-id="${h.id}"] form[data-list="${list}"] input`).focus();
+});
+habitList.addEventListener('change', e => {
+  if (e.target.dataset.act !== 'pref') return;
+  habitOf(e.target).pref = +e.target.value; save(); renderHabits();
+});
+
+// Notes
+function renderNotes() {
+  const q = document.getElementById('search').value.trim().toLowerCase();
+  const notes = state.notes.filter(n => n.text.toLowerCase().includes(q));
+  document.getElementById('noteList').innerHTML = notes.length ? notes.map(n => `
+    <div class="note" data-id="${n.id}">
+      <button class="x" title="삭제">×</button>
+      <p>${esc(n.text)}</p>
+      <small>${new Date(n.at).toLocaleString('ko-KR')}</small>
+    </div>`).join('') : `<div class="empty">${q ? '일치하는 메모가 없어요.' : '아직 메모가 없어요.'}</div>`;
+}
+document.getElementById('noteForm').onsubmit = e => {
+  e.preventDefault();
+  const i = document.getElementById('noteInput'), text = i.value.trim();
+  if (!text) return;
+  state.notes.unshift({ id: uid(), text, at: Date.now() }); i.value = ''; save(); renderNotes();
+};
+document.getElementById('noteInput').onkeydown = e => {
+  if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) document.getElementById('noteForm').requestSubmit();
+};
+document.getElementById('search').oninput = renderNotes;
+document.getElementById('noteList').onclick = e => {
+  if (!e.target.classList.contains('x')) return;
+  const id = e.target.closest('.note').dataset.id;
+  state.notes = state.notes.filter(n => n.id !== id); save(); renderNotes();
+};
+
+renderTodos(); renderHabits(); renderNotes();
+</script>
+</body>
+</html>

@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>내 웹앱 모음</title>
+<style>
+  :root { color-scheme: light dark; --bg:#f7f7f5; --card:#fff; --text:#1d1d1f; --sub:#6b6b6b; --line:#e4e4e0; --accent:#2f6fde; }
+  @media (prefers-color-scheme: dark) { :root { --bg:#161617; --card:#1f1f21; --text:#f2f2f2; --sub:#a0a0a0; --line:#333; --accent:#6aa0ff; } }
+  * { box-sizing: border-box; }
+  body { margin:0; font-family: system-ui, -apple-system, "Malgun Gothic", sans-serif; background:var(--bg); color:var(--text); line-height:1.6; }
+  main { max-width: 720px; margin: 0 auto; padding: 40px 20px 60px; }
+  h1 { font-size: 1.7rem; margin: 0 0 4px; }
+  p.lead { color: var(--sub); margin: 0 0 28px; }
+  h2 { font-size: 1rem; color: var(--sub); margin: 28px 0 10px; font-weight: 600; }
+  ul { list-style:none; padding:0; margin:0; display:grid; gap:10px; }
+  a.card { display:block; background:var(--card); border:1px solid var(--line); border-radius:12px; padding:14px 16px; color:inherit; text-decoration:none; font-size:1.05rem; }
+  a.card:hover { border-color: var(--accent); }
+  a.card small { display:block; color:var(--sub); font-size:.88rem; }
+</style>
+</head>
+<body>
+<main>
+  <h1>내 웹앱 모음</h1>
+  <p class="lead">바이브코딩 실습에서 만든 도구들이에요.</p>
+
+  <h2>업무 도구</h2>
+  <ul>
+    <li><a class="card" href="견적계산기.html">견적 계산기<small>품목·단가로 견적서 작성, 저장, 인쇄</small></a></li>
+    <li><a class="card" href="gillme/">Gillme<small>개인 도우미</small></a></li>
+    <li><a class="card" href="출장-준비물.html">출장 준비물<small>체크리스트</small></a></li>
+  </ul>
+
+  <h2>여행</h2>
+  <ul>
+    <li><a class="card" href="오사카여행.html">오사카 여행</a></li>
+    <li><a class="card" href="오사카여행경비.html">오사카 여행 경비</a></li>
+    <li><a class="card" href="천안애견여행.html">천안 애견 여행</a></li>
+    <li><a class="card" href="여행견적서/견적서_후쿠오카_4인_3박4일.html">여행 견적서 · 후쿠오카 4인 3박4일</a></li>
+    <li><a class="card" href="여행견적서/견적서_오사카_4인_3박4일.html">여행 견적서 · 오사카 4인 3박4일</a></li>
+    <li><a class="card" href="여행견적서/견적서_나고야_4인_3박4일.html">여행 견적서 · 나고야 4인 3박4일</a></li>
+  </ul>
+
+  <h2>실습</h2>
+  <ul>
+    <li><a class="card" href="실습폴더/">실습 시작 페이지</a></li>
+    <li><a class="card" href="실습폴더/안내페이지/">안내 페이지</a></li>
+    <li><a class="card" href="실습폴더/깨진도구/">깨진 도구 (고치기 연습)</a></li>
+  </ul>
+</main>
+</body>
+</html>

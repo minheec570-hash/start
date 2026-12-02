@@ -1,0 +1,263 @@
+<title>출장 준비물</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@500&family=IBM+Plex+Sans+KR:wght@400;500;700&display=swap">
+<style id="css">
+/* Layout: one narrow column; a boarding-pass style header, then grouped checklists */
+:root {
+  --bg: #eef2f4;
+  --surface: #ffffff;
+  --fg: #17242c;
+  --muted: #5d6e78;
+  --line: #d5dee3;
+  --accent: #1f5f7a;
+  --accent-soft: #dcebf1;
+  --done: #8a9aa3;
+  --danger: #b3412e;
+  --font-body: "IBM Plex Sans KR", "Apple SD Gothic Neo", "Malgun Gothic", system-ui, sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, Consolas, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #10181d; --surface: #18232a; --fg: #e3ebef; --muted: #93a5af; --line: #2a3a43;
+    --accent: #6fb6d4; --accent-soft: #1f3540; --done: #66777f; --danger: #e47a66; color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #10181d; --surface: #18232a; --fg: #e3ebef; --muted: #93a5af; --line: #2a3a43;
+  --accent: #6fb6d4; --accent-soft: #1f3540; --done: #66777f; --danger: #e47a66; color-scheme: dark;
+}
+* { box-sizing: border-box; }
+body {
+  background: var(--bg); color: var(--fg); font-family: var(--font-body); font-size: 15px; line-height: 1.5;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+  padding-block: 28px 48px;
+}
+.wrap { max-width: 560px; margin: 0 auto; display: flex; flex-direction: column; gap: 20px; }
+button, input, select { font: inherit; color: inherit; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+.pass { background: var(--surface); border: 1px solid var(--line); border-radius: 14px; overflow: hidden; }
+.pass-top { padding: 18px 20px 16px; display: flex; justify-content: space-between; align-items: flex-end; gap: 12px; flex-wrap: wrap; }
+.eyebrow { font-family: var(--font-mono); font-size: 11px; letter-spacing: .12em; color: var(--muted); text-transform: uppercase; }
+h1 { margin: 2px 0 0; font-size: 24px; font-weight: 700; text-wrap: balance; }
+.dday { text-align: right; }
+.dday-num { font-family: var(--font-mono); font-size: 26px; color: var(--accent); line-height: 1.1; }
+.dday label { display: block; }
+.dday input { border: 1px solid var(--line); background: var(--bg); border-radius: 6px; padding: 2px 6px; font-size: 13px; }
+.perf { border-top: 2px dashed var(--line); margin: 0 14px; }
+.pass-bottom { padding: 14px 20px 18px; display: flex; flex-direction: column; gap: 8px; }
+.progress-row { display: flex; justify-content: space-between; font-size: 13px; color: var(--muted); }
+.progress-row b { font-family: var(--font-mono); font-weight: 500; color: var(--fg); font-variant-numeric: tabular-nums; }
+.bar { height: 6px; background: var(--accent-soft); border-radius: 3px; overflow: hidden; }
+.bar span { display: block; height: 100%; background: var(--accent); width: 0; transition: width .25s; }
+
+.add { display: flex; gap: 8px; flex-wrap: wrap; }
+.add input[type="text"] { flex: 1 1 200px; min-width: 0; padding: 10px 12px; border: 1px solid var(--line); border-radius: 8px; background: var(--surface); }
+.add select { padding: 10px 8px; border: 1px solid var(--line); border-radius: 8px; background: var(--surface); }
+.btn { padding: 10px 16px; border-radius: 8px; border: 0; background: var(--accent); color: var(--surface); font-weight: 500; cursor: pointer; }
+.btn:hover { filter: brightness(1.08); }
+
+.group h2 { margin: 0 0 6px; font-size: 13px; font-weight: 500; letter-spacing: .04em; color: var(--muted); display: flex; justify-content: space-between; }
+.group h2 span { font-family: var(--font-mono); font-variant-numeric: tabular-nums; }
+ul { list-style: none; margin: 0; padding: 0; background: var(--surface); border: 1px solid var(--line); border-radius: 10px; }
+li { display: flex; align-items: center; gap: 10px; padding: 9px 8px 9px 12px; border-top: 1px solid var(--line); }
+li:first-child { border-top: 0; }
+li label { flex: 1; min-width: 0; display: flex; align-items: center; gap: 10px; cursor: pointer; overflow-wrap: anywhere; }
+li input[type="checkbox"] { width: 18px; height: 18px; accent-color: var(--accent); flex: none; }
+li.done .text { color: var(--done); text-decoration: line-through; }
+.del { flex: none; border: 0; background: none; color: var(--muted); width: 32px; height: 32px; border-radius: 6px; cursor: pointer; font-size: 18px; line-height: 1; }
+.del:hover { color: var(--danger); background: var(--accent-soft); }
+
+.footer { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; font-size: 13px; color: var(--muted); }
+.link { border: 0; background: none; color: var(--danger); cursor: pointer; padding: 4px 0; text-decoration: underline; text-underline-offset: 3px; }
+.link[disabled] { color: var(--done); cursor: default; text-decoration: none; }
+.confirm { display: flex; gap: 8px; align-items: center; }
+.confirm button { border: 1px solid var(--line); background: var(--surface); border-radius: 6px; padding: 4px 10px; cursor: pointer; }
+.confirm .yes { border-color: var(--danger); color: var(--danger); }
+.empty { padding: 28px 16px; text-align: center; color: var(--muted); background: var(--surface); border: 1px dashed var(--line); border-radius: 10px; }
+@media (prefers-reduced-motion: reduce) { .bar span { transition: none; } }
+</style>
+
+<div class="wrap" id="root"></div>
+
+<script type="application/json" id="state">{"departure":"","items":[{"id":"a1","text":"신분증 / 여권","group":"서류","done":false},{"id":"a2","text":"출장 일정표, 숙소·교통 예약 확인","group":"서류","done":false},{"id":"a3","text":"명함","group":"서류","done":false},{"id":"a4","text":"법인카드","group":"서류","done":false},{"id":"b1","text":"노트북과 충전기","group":"전자기기","done":false},{"id":"b2","text":"휴대폰 충전기, 보조배터리","group":"전자기기","done":false},{"id":"b3","text":"발표 자료 (USB 백업)","group":"전자기기","done":false},{"id":"c1","text":"정장 / 셔츠","group":"옷·생활","done":false},{"id":"c2","text":"세면도구","group":"옷·생활","done":false},{"id":"c3","text":"상비약","group":"옷·생활","done":false}]}</script>
+
+<script id="app">
+(function () {
+  var GROUPS = ["서류", "전자기기", "옷·생활", "기타"];
+  var state;
+  try { state = JSON.parse(document.getElementById("state").textContent); } catch (e) { state = { departure: "", items: [] }; }
+  if (!state.items) state.items = [];
+
+  var artifactApi = null, readOnly = false, saveTimer = null, confirming = false;
+  var status = "";
+  var root = document.getElementById("root");
+
+  function esc(s) {
+    return String(s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; });
+  }
+  function ssGet(k) { try { return sessionStorage.getItem(k); } catch (e) { return null; } }
+  function ssSet(k, v) { try { if (v == null) sessionStorage.removeItem(k); else sessionStorage.setItem(k, v); } catch (e) {} }
+
+  function ddayText() {
+    if (!state.departure) return "D-?";
+    var d = new Date(state.departure + "T00:00:00");
+    var t = new Date(); t.setHours(0, 0, 0, 0);
+    var n = Math.round((d - t) / 86400000);
+    if (isNaN(n)) return "D-?";
+    if (n === 0) return "D-DAY";
+    return n > 0 ? "D-" + n : "D+" + (-n);
+  }
+
+  function render() {
+    var draft = document.getElementById("new-text");
+    var draftVal = draft ? draft.value : (ssGet("trip-draft") || "");
+    var groupSel = document.getElementById("new-group");
+    var groupVal = groupSel ? groupSel.value : (ssGet("trip-group") || GROUPS[0]);
+    var focusNew = document.activeElement && document.activeElement.id === "new-text";
+
+    var total = state.items.length;
+    var doneCount = state.items.filter(function (i) { return i.done; }).length;
+    var pct = total ? Math.round(doneCount / total * 100) : 0;
+
+    var h = '';
+    h += '<section class="pass">';
+    h += '<div class="pass-top"><div><div class="eyebrow">Business Trip · Packing</div><h1>출장 준비물</h1></div>';
+    h += '<div class="dday"><div class="dday-num">' + ddayText() + '</div>';
+    h += '<label class="eyebrow" for="departure">출발일 <input type="date" id="departure" value="' + esc(state.departure || "") + '"></label></div></div>';
+    h += '<div class="perf"></div>';
+    h += '<div class="pass-bottom"><div class="progress-row"><span>챙긴 항목</span><span><b>' + doneCount + ' / ' + total + '</b> · ' + pct + '%</span></div>';
+    h += '<div class="bar"><span style="width:' + pct + '%"></span></div></div>';
+    h += '</section>';
+
+    h += '<form class="add" id="add-form"><input type="text" id="new-text" placeholder="챙길 것 추가 (예: 우산)" autocomplete="off" aria-label="새 항목">';
+    h += '<select id="new-group" aria-label="분류">' + GROUPS.map(function (g) { return '<option' + (g === groupVal ? ' selected' : '') + '>' + g + '</option>'; }).join("") + '</select>';
+    h += '<button class="btn" type="submit">추가</button></form>';
+
+    if (!total) {
+      h += '<div class="empty">아직 항목이 없어요. 위 칸에 챙길 것을 적고 추가를 누르세요.</div>';
+    }
+    var groups = GROUPS.slice();
+    state.items.forEach(function (i) { if (groups.indexOf(i.group) < 0) groups.push(i.group); });
+    groups.forEach(function (g) {
+      var items = state.items.filter(function (i) { return (i.group || "기타") === g; });
+      if (!items.length) return;
+      var d = items.filter(function (i) { return i.done; }).length;
+      h += '<section class="group"><h2>' + esc(g) + '<span>' + d + '/' + items.length + '</span></h2><ul>';
+      items.forEach(function (i) {
+        h += '<li class="' + (i.done ? 'done' : '') + '"><label><input type="checkbox" data-id="' + esc(i.id) + '"' + (i.done ? ' checked' : '') + '><span class="text">' + esc(i.text) + '</span></label>';
+        h += '<button class="del" type="button" data-del="' + esc(i.id) + '" aria-label="' + esc(i.text) + ' 삭제" title="삭제">×</button></li>';
+      });
+      h += '</ul></section>';
+    });
+
+    h += '<div class="footer"><span id="status">' + esc(status) + '</span>';
+    if (confirming) {
+      h += '<span class="confirm">챙긴 ' + doneCount + '개를 지울까요? <button class="yes" type="button" id="clear-yes">지우기</button><button type="button" id="clear-no">취소</button></span>';
+    } else {
+      h += '<button class="link" type="button" id="clear-done"' + (doneCount ? '' : ' disabled') + '>챙긴 항목 모두 지우기</button>';
+    }
+    h += '</div>';
+
+    root.innerHTML = h;
+    var nt = document.getElementById("new-text");
+    nt.value = draftVal;
+    if (focusNew) nt.focus();
+  }
+
+  function setStatus(s) { status = s; var el = document.getElementById("status"); if (el) el.textContent = s; }
+
+  function change() {
+    render();
+    if (readOnly) { setStatus("보기 전용이라 변경 내용이 저장되지 않아요."); return; }
+    if (!artifactApi) { setStatus("이 화면에서는 저장할 수 없어요. 새로고침하면 사라집니다."); return; }
+    setStatus("저장 대기 중…");
+    clearTimeout(saveTimer);
+    saveTimer = setTimeout(save, 1500);
+  }
+
+  function buildDoc() {
+    var css = document.getElementById("css").textContent;
+    var app = document.getElementById("app").textContent;
+    var json = JSON.stringify(state).replace(/</g, "\\u003c");
+    var SC = "<" + "/script>";
+    return '<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}body{margin:0;font:14px system-ui,sans-serif}img{max-width:100%}[hidden]{display:none!important}</style></head><body>' +
+      '<title>출장 준비물</title>\n<meta name="claude:viewport-fit-sides" content="cover">\n' +
+      '<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@500&family=IBM+Plex+Sans+KR:wght@400;500;700&display=swap">\n' +
+      '<style id="css">' + css + '</style>\n\n<div class="wrap" id="root"></div>\n\n' +
+      '<script type="application/json" id="state">' + json + SC + '\n\n' +
+      '<script id="app">' + app + SC + '\n</body></html>';
+  }
+
+  function save() {
+    if (!artifactApi || readOnly) return;
+    var nt = document.getElementById("new-text");
+    ssSet("trip-draft", nt && nt.value ? nt.value : null);
+    var gs = document.getElementById("new-group");
+    if (gs) ssSet("trip-group", gs.value);
+    setStatus("저장 중…");
+    artifactApi.publish(buildDoc()).then(function () {
+      setStatus("저장됨");
+    }, function (err) {
+      var code = err && err.code;
+      if (code === "conflict") { setStatus("다른 곳에서 바뀐 내용을 불러오는 중…"); return; }
+      if (code === "not_writer" || code === "not_granted" || code === "consent_required" || code === "not_declared" || code === "capability_disabled" || code === "capability_removed") {
+        readOnly = true; setStatus("보기 전용이라 변경 내용이 저장되지 않아요."); return;
+      }
+      if (code === "rate_limited") { setStatus("잠시 후 다시 저장할게요."); clearTimeout(saveTimer); saveTimer = setTimeout(save, 5000); return; }
+      setStatus("저장하지 못했어요. 다시 체크하거나 항목을 바꾸면 다시 시도합니다.");
+    });
+  }
+
+  root.addEventListener("submit", function (e) {
+    e.preventDefault();
+    var nt = document.getElementById("new-text");
+    var text = nt.value.trim();
+    if (!text) { nt.focus(); return; }
+    state.items.push({ id: "i" + Date.now().toString(36) + Math.random().toString(36).slice(2, 5), text: text.slice(0, 200), group: document.getElementById("new-group").value, done: false });
+    nt.value = "";
+    ssSet("trip-draft", null);
+    nt.focus();
+    change();
+  });
+
+  root.addEventListener("change", function (e) {
+    var t = e.target;
+    if (t.matches('input[type="checkbox"][data-id]')) {
+      state.items.forEach(function (i) { if (i.id === t.getAttribute("data-id")) i.done = t.checked; });
+      change();
+    } else if (t.id === "departure") {
+      state.departure = t.value || "";
+      change();
+    }
+  });
+
+  root.addEventListener("click", function (e) {
+    var t = e.target.closest("button");
+    if (!t) return;
+    if (t.hasAttribute("data-del")) {
+      var id = t.getAttribute("data-del");
+      state.items = state.items.filter(function (i) { return i.id !== id; });
+      change();
+    } else if (t.id === "clear-done") {
+      confirming = true; render(); setStatus(status);
+    } else if (t.id === "clear-no") {
+      confirming = false; render();
+    } else if (t.id === "clear-yes") {
+      confirming = false;
+      state.items = state.items.filter(function (i) { return !i.done; });
+      change();
+    }
+  });
+
+  render();
+
+  if (window.claude && window.claude.use) {
+    window.claude.use("artifact").then(function (a) {
+      artifactApi = a;
+      if (!a) setStatus("이 화면에서는 저장할 수 없어요.");
+    }, function () { setStatus("이 화면에서는 저장할 수 없어요."); });
+  }
+})();
+</script>
