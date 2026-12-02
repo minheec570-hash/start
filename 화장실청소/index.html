@@ -1,0 +1,252 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#2f7d5b">
+<title>화장실 청소</title>
+<style>
+  :root {
+    color-scheme: light dark;
+    --bg: #f6f5f1; --card: #ffffff; --ink: #1f2328; --muted: #6b7280; --line: #e5e3dc;
+    --accent: #2f7d5b; --accent-soft: #e3f1ea; --warn: #b45309; --warn-soft: #fdf1de;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root { --bg: #16181b; --card: #1f2226; --ink: #e8e6e1; --muted: #9aa0a6; --line: #2e3237;
+            --accent: #5fbf92; --accent-soft: #23352d; --warn: #f0b35d; --warn-soft: #3a2e1a; }
+  }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  body { margin: 0; font-family: system-ui, -apple-system, "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
+         background: var(--bg); color: var(--ink); line-height: 1.5; font-size: 17px; }
+  .wrap { max-width: 520px; margin: 0 auto; padding: 16px 16px calc(40px + env(safe-area-inset-bottom)); }
+  .back { color: var(--muted); text-decoration: none; font-size: 15px; display: inline-block; padding: 6px 0; }
+  h1 { font-size: 26px; margin: 4px 0 2px; letter-spacing: -0.5px; }
+  .status { color: var(--muted); margin: 0 0 14px; font-size: 15px; }
+
+  /* 이번 주 요약 (위에 붙어 있음) */
+  .sum { position: sticky; top: 0; z-index: 5; background: var(--bg); padding: 8px 0 12px; }
+  .sum .box { background: var(--card); border: 1px solid var(--line); border-radius: 16px; padding: 14px 16px; }
+  .where { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 10px; }
+  .pill { background: var(--accent-soft); color: var(--accent); font-weight: 700; border-radius: 999px; padding: 4px 12px; font-size: 15px; }
+  .pill.big { background: var(--warn-soft); color: var(--warn); }
+  .prog { display: flex; align-items: center; gap: 10px; font-size: 14px; color: var(--muted); }
+  .track { flex: 1; height: 10px; background: var(--line); border-radius: 99px; overflow: hidden; }
+  .fill { height: 100%; background: var(--accent); border-radius: 99px; transition: width .25s; }
+  .prog b { color: var(--ink); font-variant-numeric: tabular-nums; }
+
+  /* 체크리스트 */
+  ol { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+  li label { display: flex; gap: 14px; align-items: flex-start; background: var(--card); border: 1px solid var(--line);
+             border-radius: 14px; padding: 14px; cursor: pointer; min-height: 64px; user-select: none; }
+  li input { position: absolute; opacity: 0; pointer-events: none; }
+  .tick { flex: none; width: 30px; height: 30px; border-radius: 50%; border: 2px solid var(--line);
+          display: grid; place-items: center; font-weight: 700; font-size: 14px; color: var(--muted); margin-top: 1px; }
+  .txt { flex: 1; }
+  .txt small { display: block; color: var(--muted); font-size: 14px; margin-top: 2px; }
+  .min { flex: none; font-size: 13px; color: var(--muted); white-space: nowrap; margin-top: 4px; font-variant-numeric: tabular-nums; }
+  li.big label { border-color: var(--warn); background: var(--warn-soft); }
+  li.big .txt small { color: var(--warn); }
+  li input:checked + label { opacity: .55; }
+  li input:checked + label .tick { background: var(--accent); border-color: var(--accent); color: #fff; font-size: 0; }
+  li input:checked + label .tick::after { content: "✓"; font-size: 17px; }
+  li input:checked + label .txt > span { text-decoration: line-through; }
+  li input:focus-visible + label { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+  .done-card { display: none; text-align: center; background: var(--accent-soft); color: var(--accent);
+               border-radius: 16px; padding: 18px; margin-top: 14px; font-weight: 700; font-size: 18px; }
+  .done-card small { display: block; font-weight: 500; font-size: 14px; margin-top: 4px; }
+  body.complete .done-card { display: block; }
+
+  .tip { color: var(--muted); font-size: 14px; margin: 14px 2px 0; }
+
+  /* 8주 순서 */
+  h2 { font-size: 17px; margin: 28px 0 10px; }
+  .rot { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
+  .wk { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 8px 4px; text-align: center; font-size: 13px; }
+  .wk b { display: block; font-size: 14px; }
+  .wk span { color: var(--muted); }
+  .wk.now { border: 2px solid var(--accent); background: var(--accent-soft); }
+  .wk.now span { color: var(--accent); font-weight: 700; }
+  .notes { margin: 12px 0 0; padding: 0; list-style: none; display: grid; gap: 6px; font-size: 14px; color: var(--muted); }
+  .notes b { color: var(--ink); }
+
+  .actions { display: flex; gap: 8px; margin-top: 24px; }
+  .actions button, .actions a { flex: 1; text-align: center; font: inherit; font-size: 15px; padding: 12px; border-radius: 12px;
+                    border: 1px solid var(--line); background: var(--card); color: var(--ink); text-decoration: none; cursor: pointer; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <a class="back" href="../">← 내 웹앱 모음</a>
+  <h1>🧽 화장실 청소</h1>
+  <p class="status" id="status"></p>
+
+  <div class="sum">
+    <div class="box">
+      <div class="where" id="where"></div>
+      <div class="prog"><div class="track"><div class="fill" id="fill"></div></div><b id="count"></b></div>
+    </div>
+  </div>
+
+  <ol id="list"></ol>
+
+  <div class="done-card">이번 주 화장실 청소 끝! 🎉<small id="nextInfo"></small></div>
+
+  <p class="tip">💡 세제 먼저 뿌려두기 → 위에서 아래로 → 안쪽에서 문 쪽으로</p>
+
+  <h2>큰 청소 8주 순서</h2>
+  <div class="rot" id="rot"></div>
+  <ul class="notes">
+    <li><b>배수구</b> 머리카락 제거, 트랩 분리 세척</li>
+    <li><b>실리콘</b> 줄눈 곰팡이 제거 · 락스는 환기 필수, 다른 세제와 섞지 않기</li>
+    <li><b>환풍기</b> 커버·천장·조명</li>
+    <li><b>소품</b> 칫솔컵·비누받침·샤워기 헤드 물때</li>
+  </ul>
+
+  <div class="actions">
+    <button id="reset" type="button">이번 주 체크 지우기</button>
+    <a href="../gillme/">Gillme 열기</a>
+  </div>
+</div>
+
+<script>
+// Gillme와 같은 기록(gillme-v1)의 '화장실 청소' 습관을 읽고 씀. 어느 쪽에서 체크해도 똑같이 보임.
+const KEY = 'gillme-v1';
+let store = null;
+try { store = window.localStorage; store.getItem(KEY); } catch { store = null; }
+let mem = null; // 저장이 막힌 브라우저에서는 이 화면 안에서만 기억
+const load = () => { if (!store) return mem; try { return JSON.parse(store.getItem(KEY) || 'null'); } catch { return null; } };
+const write = s => { mem = s; try { store && store.setItem(KEY, JSON.stringify(s)); } catch {} };
+
+const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+const step = (text, rot) => rot ? { id: uid(), text, rot: true } : { id: uid(), text };
+const pad = n => String(n).padStart(2, '0');
+const dayKey = d => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+const weekStart = date => { const d = new Date(date); d.setHours(12,0,0,0); d.setDate(d.getDate() - (d.getDay() + 6) % 7); return d; };
+const weekKey = date => dayKey(weekStart(date));
+const DAYS = ['일', '월', '화', '수', '목', '금', '토'];
+const esc = s => s.replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+function bathroomHabit() { // Gillme 기본값과 같음
+  return {
+    id: uid(), name: '화장실 청소', freq: 'weekly', pref: 6, days: {}, weeks: {}, check: null,
+    targets: [step('화장실 1'), step('화장실 2')],
+    steps: [
+      step('환풍기 켜기, 바닥 물건(샴푸·발매트·슬리퍼) 치우기 · 3분'),
+      step('변기·세면대·벽 아래쪽·바닥에 세제 뿌려두기 · 2분'),
+      step('거울·수전·샤워기 닦기 (세제 불리는 동안) · 4분'),
+      step('세면대 닦기 · 4분'),
+      step('변기 닦기 (안 → 시트 → 겉면 → 바닥 둘레) · 6분'),
+      step('벽 타일 아래쪽·샤워기 주변 닦기 · 5분'),
+      step('바닥 솔질 (안쪽 → 문 쪽), 샤워기로 헹구기 · 6분'),
+      step('이번 주 큰 청소', true),
+      step('스퀴지로 물기 빼기, 물건 제자리, 수건·발매트 교체 · 3분'),
+    ],
+    rotation: [
+      step('배수구 — 머리카락 제거, 트랩 분리 세척 · 5–8분'),
+      step('실리콘·줄눈 곰팡이 — 락스는 환기 필수, 다른 세제와 섞지 않기 · 5–8분'),
+      step('환풍기 커버·천장·조명 · 5–8분'),
+      step('소품 — 칫솔컵·비누받침·샤워기 헤드 물때 · 5–8분'),
+    ],
+  };
+}
+
+// 매번 저장소에서 새로 읽어 와서 화장실 습관만 고치고 저장 (Gillme의 다른 기록은 건드리지 않음)
+function withHabit(fn) {
+  const s = Object.assign({ todos: [], habits: [], notes: [] }, load() || {});
+  let h = s.habits.find(x => x.freq === 'weekly' && x.name === '화장실 청소');
+  let changed = false;
+  if (!h) { h = bathroomHabit(); s.habits.push(h); changed = true; }
+  if (!s.seeded) { s.seeded = true; s.bathTargets = true; changed = true; } // Gillme가 같은 습관을 또 만들지 않게
+  h.weeks = h.weeks || {}; h.steps = h.steps || []; h.rotation = h.rotation || []; h.targets = h.targets || [];
+  if (h.pref == null) h.pref = 6;
+  const wk = weekKey(new Date());
+  if (!h.check || h.check.week !== wk) { h.check = { week: wk, done: {} }; changed = true; } // 새 주 → 체크 초기화
+  if (fn) changed = fn(h) !== false || changed;
+  if (changed) write(s);
+  return h;
+}
+
+// 순서 규칙은 Gillme와 같음: 완료한 주마다 화장실 1↔2, 두 곳을 다 돌면 큰 청소가 다음 항목으로
+const doneBefore = (h, wk) => Object.keys(h.weeks).filter(k => k < wk).length;
+const splitMin = t => { const m = t.match(/^(.*?)\s*·\s*([\d–\-]+분)$/); return m ? [m[1], m[2]] : [t, '']; };
+
+function render() {
+  const h = withHabit();
+  const wk = weekKey(new Date()), n = doneBefore(h, wk);
+  const T = h.targets.length, R = h.rotation.length;
+  const ti = T ? n % T : -1, ri = R ? Math.floor(n / Math.max(1, T)) % R : -1;
+  const place = ti >= 0 ? h.targets[ti].text : '';
+  const [bigName] = ri >= 0 ? splitMin(h.rotation[ri].text) : [''];
+  const bigShort = bigName.split(/[\s—·]/)[0];
+  const steps = h.steps.filter(s => !s.rot || R);
+  const done = h.check.done, weekDone = !!h.weeks[wk];
+
+  // 상단 상태
+  const mi = d => (d + 6) % 7, today = mi(new Date().getDay()), pref = mi(h.pref), pname = DAYS[h.pref] + '요일';
+  document.getElementById('status').textContent =
+    weekDone ? '이번 주 완료 ✓' :
+    today === pref ? `오늘이 ${pname}이에요` :
+    today === 6 ? '오늘이 이번 주 마지막 날이에요' :
+    today > pref ? `${pname} 지남 · 일요일까지 하면 돼요` : `이번 주 ${pname} 예정 · 약 38–41분`;
+
+  document.getElementById('where').innerHTML =
+    (place ? `<span class="pill">📍 ${esc(place)}</span>` : '') +
+    (bigShort ? `<span class="pill big">⭐ 큰 청소: ${esc(bigShort)}</span>` : '');
+
+  const cnt = steps.filter(s => done[s.id]).length;
+  document.getElementById('fill').style.width = (steps.length ? cnt / steps.length * 100 : 0) + '%';
+  document.getElementById('count').textContent = `${cnt} / ${steps.length}`;
+
+  document.getElementById('list').innerHTML = steps.map((s, i) => {
+    let [text, min] = splitMin(s.text), sub = '';
+    if (s.rot && ri >= 0) { const r = splitMin(h.rotation[ri].text); sub = r[0]; min = r[1]; text = '이번 주 큰 청소'; }
+    return `<li class="${s.rot ? 'big' : ''}">
+      <input type="checkbox" id="s${i}" data-id="${s.id}" ${done[s.id] ? 'checked' : ''}>
+      <label for="s${i}"><span class="tick">${i + 1}</span>
+        <span class="txt"><span>${esc(text)}</span>${sub ? `<small>⭐ ${esc(sub)}</small>` : ''}</span>
+        ${min ? `<span class="min">${esc(min)}</span>` : ''}</label></li>`;
+  }).join('');
+
+  document.body.classList.toggle('complete', weekDone);
+  if (weekDone && T) {
+    const nt = h.targets[(n + 1) % T].text;
+    const nr = R ? splitMin(h.rotation[Math.floor((n + 1) / Math.max(1, T)) % R].text)[0].split(/[\s—·]/)[0] : '';
+    document.getElementById('nextInfo').textContent = `다음 주: ${nt}${nr ? ' · 큰 청소 ' + nr : ''}`;
+  }
+
+  // 8주 순서 (이번 주 위치 표시)
+  const cycle = Math.max(1, T) * Math.max(1, R), cur = n % cycle;
+  let cells = '';
+  for (let k = 0; k < cycle && R && T; k++) {
+    const p = h.targets[k % T].text.replace('화장실 ', '');
+    const r = splitMin(h.rotation[Math.floor(k / T) % R].text)[0].split(/[\s—·]/)[0];
+    cells += `<div class="wk ${k === cur ? 'now' : ''}"><b>${k + 1}주</b>${esc(p)}번 · ${esc(r)}<br><span>${k === cur ? '이번 차례' : '&nbsp;'}</span></div>`;
+  }
+  document.getElementById('rot').innerHTML = cells;
+}
+
+document.getElementById('list').addEventListener('change', e => {
+  const id = e.target.dataset.id; if (!id) return;
+  const on = e.target.checked;
+  withHabit(h => {
+    on ? h.check.done[id] = true : delete h.check.done[id];
+    const steps = h.steps.filter(s => !s.rot || h.rotation.length);
+    if (steps.length && steps.every(s => h.check.done[s.id])) h.weeks[weekKey(new Date())] = true; // 전부 체크 → 이번 주 완료
+  });
+  render();
+});
+
+document.getElementById('reset').onclick = () => {
+  if (!confirm('이번 주 체크를 모두 지울까요?')) return;
+  withHabit(h => { h.check.done = {}; delete h.weeks[weekKey(new Date())]; });
+  render();
+};
+
+// 다른 탭(Gillme)에서 바꾸거나, 다시 화면으로 돌아왔을 때 새로 그림
+window.addEventListener('storage', e => { if (e.key === KEY) render(); });
+document.addEventListener('visibilitychange', () => { if (!document.hidden) render(); });
+render();
+</script>
+</body>
+</html>
